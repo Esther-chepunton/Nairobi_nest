@@ -1,7 +1,8 @@
 /** Stable place identity helpers (source_name:source_id). */
 
-export const PLACE_IMAGE_FALLBACK =
-  "https://images.unsplash.com/photo-1523805009345-744881509cbb?w=800";
+import { KENYA_IMAGES } from "./kenyaImages";
+
+export const PLACE_IMAGE_FALLBACK = KENYA_IMAGES.nairobiNationalPark;
 
 function isValidImageUrl(url) {
   return typeof url === "string" && url.trim().length > 0 && /^https?:\/\//i.test(url.trim());

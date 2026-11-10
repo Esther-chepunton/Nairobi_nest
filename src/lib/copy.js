@@ -275,6 +275,7 @@ export const errors = {
   generic: "Something went wrong. Give it another try.",
   network: "Can't reach Kijiji right now — check your connection.",
   requestFailed: "Something went wrong on our end",
+  serverUnreachable: "Can't reach the Kijiji server. Check that the backend is running and try again.",
   loadPlaces: "Couldn't load experiences",
   placeNotFound: "This experience isn't available",
   loadFavorites: "Couldn't load your collection",

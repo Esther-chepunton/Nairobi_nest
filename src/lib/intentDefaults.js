@@ -6,6 +6,7 @@ import {
   FaLandmark,
   FaCamera,
 } from "react-icons/fa";
+import { KENYA_IMAGES } from "./kenyaImages";
 
 export const MOODS = [
   { id: "peaceful", label: "Quiet & calm", icon: FaLeaf },
@@ -53,15 +54,15 @@ export const CATEGORIES = [
 export const STORIES = [
   {
     title: "10 hidden gems locals don't tell you",
-    image: "https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=800",
+    image: KENYA_IMAGES.oloolua,
   },
   {
     title: "Best sunset spots near Nairobi",
-    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800",
+    image: KENYA_IMAGES.ngongHills,
   },
   {
     title: "Rainy day escapes in the city",
-    image: "https://images.unsplash.com/photo-1566127444979-b3faf2aee547?w=800",
+    image: KENYA_IMAGES.nationalMuseum,
   },
 ];
 

@@ -18,14 +18,21 @@ export function clearSession() {
 
 export async function apiFetch(path, options = {}) {
   const hadToken = !!localStorage.getItem("userToken");
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    credentials: "include",
-    headers: {
-      ...getAuthHeaders(),
-      ...options.headers,
-    },
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      credentials: "include",
+      headers: {
+        ...getAuthHeaders(),
+        ...options.headers,
+      },
+    });
+  } catch (err) {
+    if (err.name === "AbortError") throw err;
+    // fetch only throws on network failure: server down, wrong VITE_API_URL, or CORS.
+    throw new Error(errorCopy.serverUnreachable);
+  }
   // Expired or invalid token: drop it and send the user to sign in again,
   // returning them to where they were afterwards.
   if (response.status === 401 && hadToken && !path.startsWith("/api/auth/login")) {

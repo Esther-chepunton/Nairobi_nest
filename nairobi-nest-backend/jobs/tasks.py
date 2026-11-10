@@ -4,6 +4,7 @@ from app.models import Place, PlaceFreshness, PlaceSearchDocument, db
 from ingestion.registry import get_adapter, list_enabled_adapters
 from jobs.queue import complete_job, enqueue_job, fail_job
 from pipeline.embedder import embed_text
+from pipeline.geo import display_location, in_kenya
 from pipeline.loader import load_normalized_draft, quarantine_record, store_raw_record
 from search.indexer import index_all_places, index_place
 
@@ -18,6 +19,9 @@ def run_ingest(source_name: str, cursor=None):
             if raw_record.status == "processed":
                 continue
             draft = adapter.normalize(raw)
+            # Only places inside Kenya's borders (the OSM query box also covers neighbours).
+            if draft and not in_kenya(draft.latitude, draft.longitude):
+                draft = None
             if not draft:
                 raw_record.status = "skipped"
                 db.session.commit()
@@ -65,20 +69,30 @@ def run_on_demand_fetch(intent: dict):
 
 
 def run_cleanup_catalog():
-    """Unpublish places that aren't visitable experiences (countries, airports, hotels...).
+    """Unpublish places outside Kenya or that aren't visitable experiences (countries, airports, hotels...).
 
     Ingestion now filters these out; this cleans rows stored before that filter existed.
     Curated seed places are never touched.
     """
     from pipeline.normalizer import is_discoverable
 
+    from app.models import SearchCache
+
     hidden = 0
     for place in Place.query.filter(Place.is_published.is_(True)).all():
-        if getattr(place, "source_name", None) in ("bootstrap", "curated_fallback"):
+        outside_kenya = not in_kenya(place.latitude, place.longitude)
+        if getattr(place, "source_name", None) in ("bootstrap", "curated_fallback") and not outside_kenya:
             continue
-        if not is_discoverable(place.name, place.description or ""):
+        if outside_kenya or not is_discoverable(place.name, place.description or ""):
             place.is_published = False
             hidden += 1
+            continue
+        # Replace a bare "Kenya" label with the county ("Nairobi", "Kiambu County", ...).
+        better = display_location(place.latitude, place.longitude, place.location_name)
+        if better and better != place.location_name:
+            place.location_name = better
+    # Cached search results may still hold places hidden above; they rebuild on demand.
+    SearchCache.query.delete()
     db.session.commit()
     return hidden
 

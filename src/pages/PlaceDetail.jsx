@@ -87,6 +87,7 @@ export default function PlaceDetail() {
               <PlaceGallery images={place.images} />
               <SourceAttribution
                 sources={place.sources}
+                media={place.media}
                 lastUpdated={place.last_updated}
                 confidenceScore={place.confidence_score}
               />

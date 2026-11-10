@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { BRAND, footer as footerCopy } from "../../lib/copy";
+import { KENYA_IMAGE_CREDITS } from "../../lib/kenyaImages";
 
 export default function Footer() {
   return (
@@ -34,6 +35,18 @@ export default function Footer() {
         </div>
       </div>
       <p className="text-center text-xs text-muted mt-8">{BRAND.copyright(new Date().getFullYear())}</p>
+      <p className="max-w-3xl mx-auto text-center text-[11px] text-muted/70 mt-3 leading-relaxed">
+        Photos via Wikimedia Commons:{" "}
+        {KENYA_IMAGE_CREDITS.map((c, i) => (
+          <span key={c.url}>
+            {i > 0 && " · "}
+            <a href={c.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+              {c.subject} by {c.author} ({c.license})
+            </a>
+          </span>
+        ))}
+        . Map data © OpenStreetMap contributors.
+      </p>
     </footer>
   );
 }

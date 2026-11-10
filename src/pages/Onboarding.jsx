@@ -1,13 +1,14 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { onboarding } from "../lib/copy";
+import { KENYA_IMAGES } from "../lib/kenyaImages";
 
 const SLIDES = onboarding.slides.map((slide, i) => ({
   ...slide,
   image: [
-    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200",
-    "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1200",
-    "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=1200",
+    KENYA_IMAGES.ngongHills,
+    KENYA_IMAGES.karuraForest,
+    KENYA_IMAGES.nairobiNationalPark,
   ][i],
 }));
 

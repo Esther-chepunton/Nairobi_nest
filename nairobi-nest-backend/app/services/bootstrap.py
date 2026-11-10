@@ -113,27 +113,76 @@ def _backfill_sources_for_existing_places():
     db.session.commit()
 
 
-def bootstrap_catalog():
-    """One-time bootstrap from legacy seed file into canonical DB with source attribution."""
-    _backfill_place_metadata()
-    if Place.query.first():
-        _backfill_sources_for_existing_places()
-        return
+SEED_ONLY_KEYS = ("id", "image_credits")
 
+
+def _load_seed():
     seed_path = os.path.join(
         os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
         "data",
         "places_seed.json",
     )
     if not os.path.exists(seed_path):
-        return
-
+        return []
     with open(seed_path, "r", encoding="utf-8") as f:
-        places_data = json.load(f)
+        return json.load(f)
+
+
+def _credit_text(credit):
+    text = f"Photo: {credit.get('author') or 'Unknown'}, {credit.get('license') or 'see source'}, via Wikimedia Commons"
+    if credit.get("representative"):
+        text += " (representative image of the area)"
+    return text[:300]
+
+
+def _add_seed_media(place, seed_row):
+    credits = {c["url"]: c for c in seed_row.get("image_credits") or []}
+    for idx, url in enumerate(seed_row.get("images") or []):
+        credit = credits.get(url) or {}
+        db.session.add(
+            PlaceMedia(
+                place_id=place.id,
+                url=url,
+                media_type="image",
+                source_name="wikimedia_commons" if credit else "manual_bootstrap",
+                license=(credit.get("license") or None),
+                attribution_text=_credit_text(credit) if credit else None,
+                is_primary=(idx == 0),
+                fetched_at=datetime.utcnow(),
+            )
+        )
+
+
+def _sync_seed_photos(seed_rows):
+    """Replace old stock photos on already-seeded places with the seed's real photos."""
+    changed = False
+    for row in seed_rows:
+        place = Place.query.filter_by(slug=row.get("slug")).first()
+        if not place or list(place.images or []) == list(row.get("images") or []):
+            continue
+        place.images = row.get("images") or []
+        PlaceMedia.query.filter(
+            PlaceMedia.place_id == place.id,
+            PlaceMedia.source_name.in_(["manual_bootstrap", "wikimedia_commons"]),
+        ).delete(synchronize_session=False)
+        _add_seed_media(place, row)
+        changed = True
+    if changed:
+        db.session.commit()
+
+
+def bootstrap_catalog():
+    """One-time bootstrap from legacy seed file into canonical DB with source attribution."""
+    _backfill_place_metadata()
+    places_data = _load_seed()
+    if Place.query.first():
+        _backfill_sources_for_existing_places()
+        _sync_seed_photos(places_data)
+        return
 
     for p in places_data:
         place = Place(
-            **{k: v for k, v in p.items() if k not in ("id",)},
+            **{k: v for k, v in p.items() if k not in SEED_ONLY_KEYS},
             confidence_score=0.95,
             is_published=True,
             last_updated=datetime.utcnow(),
@@ -157,17 +206,7 @@ def bootstrap_catalog():
                 fetched_at=datetime.utcnow(),
             )
         )
-        for idx, url in enumerate(place.images or []):
-            db.session.add(
-                PlaceMedia(
-                    place_id=place.id,
-                    url=url,
-                    media_type="image",
-                    source_name="manual_bootstrap",
-                    is_primary=(idx == 0),
-                    fetched_at=datetime.utcnow(),
-                )
-            )
+        _add_seed_media(place, p)
         db.session.add(
             PlaceFreshness(
                 place_id=place.id,

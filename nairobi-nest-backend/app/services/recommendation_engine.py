@@ -5,12 +5,16 @@ import re
 from geopy.distance import geodesic
 
 from app.services.live_discovery import (
+    REGION_BOOST,
     _load_curated_fallback,
     discover_place_payloads,
     live_discovery_enabled,
 )
+from pipeline.geo import location_or_nairobi, region_for
 
 NAIROBI_CENTER = (-1.286389, 36.817223)
+# REGION_BOOST (imported): score lift by region tier (see pipeline.geo):
+# Nairobi > neighbouring counties > day trips > rest of Kenya.
 
 
 def _distance_km(lat1, lon1, lat2, lon2):
@@ -73,10 +77,19 @@ def score_place(place, intent, user_preferences=None):
     scores = []
     reasons = []
 
-    user_lat = intent.get("latitude") or NAIROBI_CENTER[0]
-    user_lon = intent.get("longitude") or NAIROBI_CENTER[1]
+    # Distances are measured from the visitor only when they're in Kenya; otherwise from Nairobi.
+    user_lat, user_lon = location_or_nairobi(intent.get("latitude"), intent.get("longitude"))
     lat = _get(place, "latitude")
     lon = _get(place, "longitude")
+
+    # Kenya only, Nairobi first: never rank anything outside Kenya, and lift places in
+    # Nairobi and its neighbouring counties above the rest of the country.
+    region = region_for(lat, lon)
+    if region is None:
+        return 0, ["Outside Kenya"]
+    scores.append(REGION_BOOST[region["tier"]])
+    if region["tier"] <= 2:
+        reasons.append(region["label"])
 
     dist = _distance_km(user_lat, user_lon, lat, lon)
     dist_score = max(0, 1 - dist / 80)

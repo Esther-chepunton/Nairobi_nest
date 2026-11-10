@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { placeDetail as copy } from "../../lib/copy";
-import { getPlaceKey, placePath } from "../../lib/placeIdentity";
+import { getPlaceImage, getPlaceKey, placePath } from "../../lib/placeIdentity";
 
 function haversineKm(lat1, lon1, lat2, lon2) {
   const R = 6371;
@@ -24,7 +24,7 @@ export default function NearbyList({ places, originLat, originLon }) {
           originLat && originLon && place.latitude && place.longitude
             ? haversineKm(originLat, originLon, place.latitude, place.longitude)
             : null;
-        const image = place.image || place.images?.[0];
+        const image = getPlaceImage(place);
 
         return (
           <li key={getPlaceKey(place) || place.id}>

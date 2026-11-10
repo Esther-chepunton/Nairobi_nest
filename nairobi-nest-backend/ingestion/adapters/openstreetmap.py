@@ -1,10 +1,14 @@
+import logging
 import os
 from typing import Any, Dict, List, Optional
 
 from ingestion.base import NormalizedPlaceDraft, RawRecord, SourceAdapter
 from ingestion.http_client import HttpClient
 from ingestion.config_loader import load_taxonomy_config
+from pipeline.geo import display_location
 from pipeline.normalizer import infer_category, infer_moods_companions, is_discoverable, slugify_name
+
+logger = logging.getLogger(__name__)
 
 
 class OpenStreetMapAdapter(SourceAdapter):
@@ -22,12 +26,31 @@ class OpenStreetMapAdapter(SourceAdapter):
         self.taxonomy = load_taxonomy_config()
 
     def _build_query(self) -> str:
+        # Kenya's national boundary, not a bounding box: a box around Kenya also covers
+        # parts of Uganda, Tanzania, Somalia, Ethiopia and South Sudan.
+        return """
+        [out:json][timeout:120];
+        area["ISO3166-1"="KE"][admin_level=2]->.ke;
+        (
+          node["tourism"](area.ke);
+          way["tourism"](area.ke);
+          node["natural"="waterfall"](area.ke);
+          node["amenity"~"cafe|restaurant|museum"](area.ke);
+          node["leisure"="park"](area.ke);
+          way["boundary"="national_park"](area.ke);
+        );
+        out center tags;
+        """
+
+    def _build_bbox_query(self) -> str:
+        """Fallback when the area query times out. Also covers bits of neighbouring
+        countries, so callers must filter with pipeline.geo.in_kenya."""
         s = self.bbox.get("south", -4.7)
         w = self.bbox.get("west", 33.9)
-        n = self.bbox.get("north", 4.6)
-        e = self.bbox.get("east", 41.9)
+        n = self.bbox.get("north", 5.1)
+        e = self.bbox.get("east", 41.95)
         return f"""
-        [out:json][timeout:90];
+        [out:json][timeout:150];
         (
           node["tourism"]({s},{w},{n},{e});
           way["tourism"]({s},{w},{n},{e});
@@ -67,10 +90,20 @@ class OpenStreetMapAdapter(SourceAdapter):
             data = resp.json()
             return self._records_from_elements(data.get("elements", [])), None
 
-        query = self._build_query()
-        resp = self.client.post(self.OVERPASS_URL, data={"data": query}, timeout=120)
-        data = resp.json()
-        return self._records_from_elements(data.get("elements", [])), {"done": True}
+        # Kenya-border query first. Area queries are heavier for Overpass and some mirrors
+        # time out on them, so fall back to the bounding box; every record is checked
+        # against Kenya's border before it's stored (jobs.tasks.run_ingest), so the
+        # fallback can't let neighbouring countries in.
+        last_error = None
+        for query in (self._build_query(), self._build_bbox_query()):
+            try:
+                resp = self.client.post(self.OVERPASS_URL, data={"data": query}, timeout=180, max_retries=1)
+                data = resp.json()
+                return self._records_from_elements(data.get("elements", [])), {"done": True}
+            except Exception as exc:  # timeout / 504 / bad JSON
+                last_error = exc
+                logger.warning("Overpass query failed, trying fallback: %s", exc)
+        raise last_error
 
     def _records_from_elements(self, elements: List[Dict[str, Any]]) -> List[RawRecord]:
         records = []
@@ -102,11 +135,15 @@ class OpenStreetMapAdapter(SourceAdapter):
         name = tags.get("name") or tags.get("name:en")
         if not name or not is_discoverable(name, tags.get("description", ""), tags):
             return None
-        lat = raw.payload.get("lat")
-        lon = raw.payload.get("lon")
+        # Nodes carry lat/lon; ways (parks, reserves, big venues) carry a computed "center".
+        center = raw.payload.get("center") or {}
+        lat = raw.payload.get("lat", center.get("lat"))
+        lon = raw.payload.get("lon", center.get("lon"))
         category = infer_category(tags, name, tags.get("description", ""), self.taxonomy)
         desc = tags.get("description") or tags.get("tourism") or ""
-        location = tags.get("addr:city") or tags.get("is_in:city") or tags.get("addr:suburb") or "Kenya"
+        location = display_location(
+            lat, lon, tags.get("addr:city") or tags.get("is_in:city") or tags.get("addr:suburb")
+        ) or "Kenya"
         tag_list = [t for t in [category] + list(tags.values())[:5] if isinstance(t, str)][:8]
         moods, companions = infer_moods_companions(name, desc, tag_list, self.taxonomy)
         website = tags.get("website") or tags.get("contact:website") or ""

@@ -3,6 +3,7 @@ from typing import Any, Dict, List, Optional
 from ingestion.base import NormalizedPlaceDraft, RawRecord, SourceAdapter
 from ingestion.http_client import HttpClient
 from ingestion.config_loader import load_taxonomy_config
+from pipeline.geo import display_location
 from pipeline.normalizer import infer_category, infer_moods_companions, is_discoverable
 
 
@@ -109,7 +110,7 @@ class WikipediaAdapter(SourceAdapter):
             category=category,
             source_name=self.source_name,
             source_id=raw.source_id,
-            location_name="Kenya",
+            location_name=display_location(lat, lon) or "Kenya",
             latitude=float(lat) if lat is not None else None,
             longitude=float(lon) if lon is not None else None,
             description=extract[:2000],

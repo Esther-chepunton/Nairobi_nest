@@ -17,6 +17,7 @@ import {
 } from "../lib/api";
 import { home } from "../lib/copy";
 import { useGeolocation } from "../hooks/useGeolocation";
+import { KENYA_IMAGES } from "../lib/kenyaImages";
 
 // Leaflet is heavy; load the map section after the rest of the page.
 const MapExploreSection = lazy(() => import("../components/discovery/MapExploreSection"));
@@ -95,7 +96,7 @@ export default function Home() {
       >
         <motion.div className="absolute inset-0 scale-110" style={{ y: heroY }}>
           <img
-            src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600"
+            src={KENYA_IMAGES.ngongHills}
             alt=""
             className="w-full h-full object-cover"
           />

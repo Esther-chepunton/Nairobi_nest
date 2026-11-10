@@ -12,21 +12,52 @@
     "price_max": 600,
     "duration_minutes": 180,
     "best_time": "Early morning",
-    "tags": ["nature", "hiking", "cycling", "waterfall"],
-    "moods": ["peaceful", "adventurous"],
-    "companions": ["solo", "couple", "family", "friends"],
-    "highlights": ["Scenic waterfall", "Mau Mau caves", "Cycling trails", "Bird watching", "Picnic spots"],
-    "tips": ["Arrive before 9am for the best light", "Wear comfortable hiking shoes", "Bring water and snacks"],
+    "tags": [
+      "nature",
+      "hiking",
+      "cycling",
+      "waterfall"
+    ],
+    "moods": [
+      "peaceful",
+      "adventurous"
+    ],
+    "companions": [
+      "solo",
+      "couple",
+      "family",
+      "friends"
+    ],
+    "highlights": [
+      "Scenic waterfall",
+      "Mau Mau caves",
+      "Cycling trails",
+      "Bird watching",
+      "Picnic spots"
+    ],
+    "tips": [
+      "Arrive before 9am for the best light",
+      "Wear comfortable hiking shoes",
+      "Bring water and snacks"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800",
-      "https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=800"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Karura_Forest_Nairobi_05.JPG/1280px-Karura_Forest_Nairobi_05.JPG"
     ],
     "action_type": "directions",
     "is_hidden_gem": false,
     "is_trending": true,
     "rating": 4.8,
     "difficulty": "easy",
-    "travel_time_from_nairobi": "20 min from Nairobi"
+    "travel_time_from_nairobi": "20 min from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Karura_Forest_Nairobi_05.JPG/1280px-Karura_Forest_Nairobi_05.JPG",
+        "author": "Ninaras",
+        "license": "CC BY 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Karura_Forest_Nairobi_05.JPG",
+        "representative": false
+      }
+    ]
   },
   {
     "name": "Chania Falls",
@@ -41,21 +72,49 @@
     "price_max": 500,
     "duration_minutes": 120,
     "best_time": "All year",
-    "tags": ["waterfall", "nature", "photography"],
-    "moods": ["peaceful", "adventurous", "romantic"],
-    "companions": ["solo", "couple", "friends"],
-    "highlights": ["Scenic waterfall", "Nature walk", "Picnic spots", "Photography angles"],
-    "tips": ["Visit after rains for fuller falls", "Wear non-slip shoes near the water"],
+    "tags": [
+      "waterfall",
+      "nature",
+      "photography"
+    ],
+    "moods": [
+      "peaceful",
+      "adventurous",
+      "romantic"
+    ],
+    "companions": [
+      "solo",
+      "couple",
+      "friends"
+    ],
+    "highlights": [
+      "Scenic waterfall",
+      "Nature walk",
+      "Picnic spots",
+      "Photography angles"
+    ],
+    "tips": [
+      "Visit after rains for fuller falls",
+      "Wear non-slip shoes near the water"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1432407693419-028725853387?w=800",
-      "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800"
+      "https://upload.wikimedia.org/wikipedia/commons/d/de/Chania_Waterfall.jpg"
     ],
     "action_type": "directions",
     "is_hidden_gem": true,
     "is_trending": true,
     "rating": 4.8,
     "difficulty": "easy",
-    "travel_time_from_nairobi": "1.5 hrs from Nairobi"
+    "travel_time_from_nairobi": "1.5 hrs from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Chania_Waterfall.jpg",
+        "author": "Chumbabelyon",
+        "license": "CC BY-SA 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Chania_Waterfall.jpg",
+        "representative": false
+      }
+    ]
   },
   {
     "name": "Ngong Hills",
@@ -70,21 +129,50 @@
     "price_max": 800,
     "duration_minutes": 240,
     "best_time": "Sunset",
-    "tags": ["hiking", "sunset", "views", "adventure"],
-    "moods": ["adventurous", "peaceful"],
-    "companions": ["solo", "couple", "friends"],
-    "highlights": ["Panoramic Rift Valley views", "Wind-swept ridges", "Sunset photography", "Moderate hike"],
-    "tips": ["Start early to avoid midday heat", "Bring a windbreaker", "Best at golden hour"],
+    "tags": [
+      "hiking",
+      "sunset",
+      "views",
+      "adventure"
+    ],
+    "moods": [
+      "adventurous",
+      "peaceful"
+    ],
+    "companions": [
+      "solo",
+      "couple",
+      "friends"
+    ],
+    "highlights": [
+      "Panoramic Rift Valley views",
+      "Wind-swept ridges",
+      "Sunset photography",
+      "Moderate hike"
+    ],
+    "tips": [
+      "Start early to avoid midday heat",
+      "Bring a windbreaker",
+      "Best at golden hour"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800",
-      "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Ngong%27_Hills%2C_Nairobi%2C_Kenya.jpg/1280px-Ngong%27_Hills%2C_Nairobi%2C_Kenya.jpg"
     ],
     "action_type": "directions",
     "is_hidden_gem": false,
     "is_trending": true,
     "rating": 4.7,
     "difficulty": "moderate",
-    "travel_time_from_nairobi": "45 min from Nairobi"
+    "travel_time_from_nairobi": "45 min from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Ngong%27_Hills%2C_Nairobi%2C_Kenya.jpg/1280px-Ngong%27_Hills%2C_Nairobi%2C_Kenya.jpg",
+        "author": "Siegmund Kamau",
+        "license": "CC BY-SA 3.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Ngong%27_Hills,_Nairobi,_Kenya.jpg",
+        "representative": false
+      }
+    ]
   },
   {
     "name": "Nairobi National Museum",
@@ -99,13 +187,33 @@
     "price_max": 1200,
     "duration_minutes": 150,
     "best_time": "Weekday mornings",
-    "tags": ["culture", "history", "art", "indoor"],
-    "moods": ["peaceful", "curious"],
-    "companions": ["solo", "couple", "family"],
-    "highlights": ["Hominid fossils", "Contemporary art gallery", "Snake park", "Cultural exhibits"],
-    "tips": ["Allow at least 2 hours", "Combine with nearby Snake Park visit"],
+    "tags": [
+      "culture",
+      "history",
+      "art",
+      "indoor"
+    ],
+    "moods": [
+      "peaceful",
+      "curious"
+    ],
+    "companions": [
+      "solo",
+      "couple",
+      "family"
+    ],
+    "highlights": [
+      "Hominid fossils",
+      "Contemporary art gallery",
+      "Snake park",
+      "Cultural exhibits"
+    ],
+    "tips": [
+      "Allow at least 2 hours",
+      "Combine with nearby Snake Park visit"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1566127444979-b3faf2aee547?w=800"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/The_National_Museums_of_Kenya_-_Nairobi_02.jpg/1280px-The_National_Museums_of_Kenya_-_Nairobi_02.jpg"
     ],
     "action_type": "ticket",
     "action_url": "https://museums.or.ke",
@@ -113,7 +221,16 @@
     "is_trending": false,
     "rating": 4.5,
     "difficulty": "easy",
-    "travel_time_from_nairobi": "15 min from Nairobi"
+    "travel_time_from_nairobi": "15 min from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/The_National_Museums_of_Kenya_-_Nairobi_02.jpg/1280px-The_National_Museums_of_Kenya_-_Nairobi_02.jpg",
+        "author": "KeMang??",
+        "license": "CC BY 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:The_National_Museums_of_Kenya_-_Nairobi_02.jpg",
+        "representative": false
+      }
+    ]
   },
   {
     "name": "Maasai Market",
@@ -128,19 +245,49 @@
     "price_max": 5000,
     "duration_minutes": 90,
     "best_time": "Tuesday or Thursday",
-    "tags": ["shopping", "culture", "crafts", "local"],
-    "moods": ["adventurous", "curious"],
-    "companions": ["solo", "couple", "friends", "family"],
-    "highlights": ["Handmade crafts", "Beadwork and jewelry", "Kitenge fabrics", "Local art"],
-    "tips": ["Bargain politely — it's expected", "Visit on market days for best selection"],
+    "tags": [
+      "shopping",
+      "culture",
+      "crafts",
+      "local"
+    ],
+    "moods": [
+      "adventurous",
+      "curious"
+    ],
+    "companions": [
+      "solo",
+      "couple",
+      "friends",
+      "family"
+    ],
+    "highlights": [
+      "Handmade crafts",
+      "Beadwork and jewelry",
+      "Kitenge fabrics",
+      "Local art"
+    ],
+    "tips": [
+      "Bargain politely — it's expected",
+      "Visit on market days for best selection"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Nairobi_Maasai_Market_stand.jpg/1280px-Nairobi_Maasai_Market_stand.jpg"
     ],
     "action_type": "directions",
     "is_hidden_gem": false,
     "is_trending": true,
     "rating": 4.3,
-    "travel_time_from_nairobi": "Central Nairobi"
+    "travel_time_from_nairobi": "Central Nairobi",
+    "image_credits": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Nairobi_Maasai_Market_stand.jpg/1280px-Nairobi_Maasai_Market_stand.jpg",
+        "author": "Sdkb",
+        "license": "CC BY-SA 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Nairobi_Maasai_Market_stand.jpg",
+        "representative": false
+      }
+    ]
   },
   {
     "name": "Kereita Forest",
@@ -155,20 +302,48 @@
     "price_max": 3500,
     "duration_minutes": 240,
     "best_time": "Weekend mornings",
-    "tags": ["adventure", "zip-line", "hiking", "nature"],
-    "moods": ["adventurous"],
-    "companions": ["friends", "couple", "family"],
-    "highlights": ["Zip-lining", "Archery", "Forest hiking", "Team building activities"],
-    "tips": ["Book zip-line in advance on weekends", "Wear closed shoes"],
+    "tags": [
+      "adventure",
+      "zip-line",
+      "hiking",
+      "nature"
+    ],
+    "moods": [
+      "adventurous"
+    ],
+    "companions": [
+      "friends",
+      "couple",
+      "family"
+    ],
+    "highlights": [
+      "Zip-lining",
+      "Archery",
+      "Forest hiking",
+      "Team building activities"
+    ],
+    "tips": [
+      "Book zip-line in advance on weekends",
+      "Wear closed shoes"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=800"
+      "https://upload.wikimedia.org/wikipedia/commons/b/b8/Aberdare_Forest_Hiking.jpg"
     ],
     "action_type": "reservation",
     "is_hidden_gem": true,
     "is_trending": true,
     "rating": 4.6,
     "difficulty": "moderate",
-    "travel_time_from_nairobi": "1 hr from Nairobi"
+    "travel_time_from_nairobi": "1 hr from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Aberdare_Forest_Hiking.jpg",
+        "author": "Mbuwasa",
+        "license": "CC BY-SA 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Aberdare_Forest_Hiking.jpg",
+        "representative": true
+      }
+    ]
   },
   {
     "name": "Artcaffe Westlands",
@@ -183,19 +358,49 @@
     "price_max": 2500,
     "duration_minutes": 90,
     "best_time": "Morning brunch",
-    "tags": ["coffee", "brunch", "date-night", "wifi"],
-    "moods": ["peaceful", "romantic", "social"],
-    "companions": ["solo", "couple", "friends"],
-    "highlights": ["Specialty coffee", "Brunch menu", "Outdoor seating", "Free Wi-Fi"],
-    "tips": ["Reserve on weekends", "Try the eggs Benedict"],
+    "tags": [
+      "coffee",
+      "brunch",
+      "date-night",
+      "wifi"
+    ],
+    "moods": [
+      "peaceful",
+      "romantic",
+      "social"
+    ],
+    "companions": [
+      "solo",
+      "couple",
+      "friends"
+    ],
+    "highlights": [
+      "Specialty coffee",
+      "Brunch menu",
+      "Outdoor seating",
+      "Free Wi-Fi"
+    ],
+    "tips": [
+      "Reserve on weekends",
+      "Try the eggs Benedict"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Buildings_along_Woodvale_Grove.jpg/1280px-Buildings_along_Woodvale_Grove.jpg"
     ],
     "action_type": "directions",
     "is_hidden_gem": false,
     "is_trending": false,
     "rating": 4.4,
-    "travel_time_from_nairobi": "10 min from Nairobi"
+    "travel_time_from_nairobi": "10 min from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Buildings_along_Woodvale_Grove.jpg/1280px-Buildings_along_Woodvale_Grove.jpg",
+        "author": "Nairobi123",
+        "license": "CC BY-SA 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Buildings_along_Woodvale_Grove.jpg",
+        "representative": true
+      }
+    ]
   },
   {
     "name": "Nairobi National Park",
@@ -210,20 +415,49 @@
     "price_max": 4300,
     "duration_minutes": 300,
     "best_time": "Early morning",
-    "tags": ["wildlife", "safari", "photography", "nature"],
-    "moods": ["adventurous", "peaceful"],
-    "companions": ["couple", "family", "friends"],
-    "highlights": ["Big Five sightings", "City skyline backdrop", "Game drives", "Ivory Burning Site"],
-    "tips": ["Enter at 6am for best wildlife activity", "Hire a KWS guide at the gate"],
+    "tags": [
+      "wildlife",
+      "safari",
+      "photography",
+      "nature"
+    ],
+    "moods": [
+      "adventurous",
+      "peaceful"
+    ],
+    "companions": [
+      "couple",
+      "family",
+      "friends"
+    ],
+    "highlights": [
+      "Big Five sightings",
+      "City skyline backdrop",
+      "Game drives",
+      "Ivory Burning Site"
+    ],
+    "tips": [
+      "Enter at 6am for best wildlife activity",
+      "Hire a KWS guide at the gate"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=800"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Lions_of_Kenya_02.jpg/1280px-Lions_of_Kenya_02.jpg"
     ],
     "action_type": "ticket",
     "is_hidden_gem": false,
     "is_trending": true,
     "rating": 4.7,
     "difficulty": "easy",
-    "travel_time_from_nairobi": "30 min from Nairobi"
+    "travel_time_from_nairobi": "30 min from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Lions_of_Kenya_02.jpg/1280px-Lions_of_Kenya_02.jpg",
+        "author": "flightlog",
+        "license": "CC BY 2.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Lions_of_Kenya_02.jpg",
+        "representative": false
+      }
+    ]
   },
   {
     "name": "Two Rivers Mall Rooftop",
@@ -238,19 +472,45 @@
     "price_max": 1500,
     "duration_minutes": 60,
     "best_time": "Sunset",
-    "tags": ["views", "photography", "urban"],
-    "moods": ["romantic", "peaceful"],
-    "companions": ["couple", "friends"],
-    "highlights": ["Panoramic city views", "Sunset photography", "Modern architecture"],
-    "tips": ["Best light at golden hour", "Combine with dinner at the mall"],
+    "tags": [
+      "views",
+      "photography",
+      "urban"
+    ],
+    "moods": [
+      "romantic",
+      "peaceful"
+    ],
+    "companions": [
+      "couple",
+      "friends"
+    ],
+    "highlights": [
+      "Panoramic city views",
+      "Sunset photography",
+      "Modern architecture"
+    ],
+    "tips": [
+      "Best light at golden hour",
+      "Combine with dinner at the mall"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1514565131-fce0801e5785?w=800"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Centum_Investment_Company_at_Two_Rivers_Mall%2C_Nairobi.jpg/1280px-Centum_Investment_Company_at_Two_Rivers_Mall%2C_Nairobi.jpg"
     ],
     "action_type": "directions",
     "is_hidden_gem": true,
     "is_trending": false,
     "rating": 4.2,
-    "travel_time_from_nairobi": "25 min from Nairobi"
+    "travel_time_from_nairobi": "25 min from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Centum_Investment_Company_at_Two_Rivers_Mall%2C_Nairobi.jpg/1280px-Centum_Investment_Company_at_Two_Rivers_Mall%2C_Nairobi.jpg",
+        "author": "Jok Garang",
+        "license": "CC BY-SA 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Centum_Investment_Company_at_Two_Rivers_Mall,_Nairobi.jpg",
+        "representative": false
+      }
+    ]
   },
   {
     "name": "Kazuri Beads Factory",
@@ -265,19 +525,48 @@
     "price_max": 3000,
     "duration_minutes": 90,
     "best_time": "Weekday mornings",
-    "tags": ["culture", "crafts", "local", "shopping"],
-    "moods": ["curious", "peaceful"],
-    "companions": ["solo", "couple", "family"],
-    "highlights": ["Factory tour", "Handmade beads", "Fair trade shopping", "Artisan stories"],
-    "tips": ["Free guided tours available", "Great for unique gifts"],
+    "tags": [
+      "culture",
+      "crafts",
+      "local",
+      "shopping"
+    ],
+    "moods": [
+      "curious",
+      "peaceful"
+    ],
+    "companions": [
+      "solo",
+      "couple",
+      "family"
+    ],
+    "highlights": [
+      "Factory tour",
+      "Handmade beads",
+      "Fair trade shopping",
+      "Artisan stories"
+    ],
+    "tips": [
+      "Free guided tours available",
+      "Great for unique gifts"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1452860606245-08befbf0d145?w=800"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Visit_to_Kazuri_Beads_Factory_by_Pedro_J_Pacheco-01.jpg/1280px-Visit_to_Kazuri_Beads_Factory_by_Pedro_J_Pacheco-01.jpg"
     ],
     "action_type": "directions",
     "is_hidden_gem": true,
     "is_trending": false,
     "rating": 4.6,
-    "travel_time_from_nairobi": "25 min from Nairobi"
+    "travel_time_from_nairobi": "25 min from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Visit_to_Kazuri_Beads_Factory_by_Pedro_J_Pacheco-01.jpg/1280px-Visit_to_Kazuri_Beads_Factory_by_Pedro_J_Pacheco-01.jpg",
+        "author": "Pedro J Pacheco",
+        "license": "CC BY-SA 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Visit_to_Kazuri_Beads_Factory_by_Pedro_J_Pacheco-01.jpg",
+        "representative": false
+      }
+    ]
   },
   {
     "name": "Fourteen Falls",
@@ -292,20 +581,48 @@
     "price_max": 500,
     "duration_minutes": 150,
     "best_time": "After rainy season",
-    "tags": ["waterfall", "nature", "photography"],
-    "moods": ["adventurous", "peaceful"],
-    "companions": ["couple", "friends", "family"],
-    "highlights": ["Multi-stream waterfall", "Basalt cliff views", "Boat rides", "Picnic area"],
-    "tips": ["Visit after rains for maximum flow", "Hire a local guide for boat access"],
+    "tags": [
+      "waterfall",
+      "nature",
+      "photography"
+    ],
+    "moods": [
+      "adventurous",
+      "peaceful"
+    ],
+    "companions": [
+      "couple",
+      "friends",
+      "family"
+    ],
+    "highlights": [
+      "Multi-stream waterfall",
+      "Basalt cliff views",
+      "Boat rides",
+      "Picnic area"
+    ],
+    "tips": [
+      "Visit after rains for maximum flow",
+      "Hire a local guide for boat access"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1432407693419-028725853387?w=800"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/The_Fourteen_Falls.jpg/1280px-The_Fourteen_Falls.jpg"
     ],
     "action_type": "directions",
     "is_hidden_gem": true,
     "is_trending": false,
     "rating": 4.5,
     "difficulty": "easy",
-    "travel_time_from_nairobi": "1.5 hrs from Nairobi"
+    "travel_time_from_nairobi": "1.5 hrs from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/The_Fourteen_Falls.jpg/1280px-The_Fourteen_Falls.jpg",
+        "author": "Samuel Njenga Njihia",
+        "license": "CC BY-SA 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:The_Fourteen_Falls.jpg",
+        "representative": false
+      }
+    ]
   },
   {
     "name": "Giraffe Centre",
@@ -320,19 +637,47 @@
     "price_max": 1500,
     "duration_minutes": 90,
     "best_time": "Morning",
-    "tags": ["wildlife", "family", "conservation"],
-    "moods": ["peaceful", "curious"],
-    "companions": ["family", "couple", "friends"],
-    "highlights": ["Hand-feed giraffes", "Conservation education", "Nature trail", "Photo opportunities"],
-    "tips": ["Arrive early to avoid crowds", "Combine with Karen Blixen Museum nearby"],
+    "tags": [
+      "wildlife",
+      "family",
+      "conservation"
+    ],
+    "moods": [
+      "peaceful",
+      "curious"
+    ],
+    "companions": [
+      "family",
+      "couple",
+      "friends"
+    ],
+    "highlights": [
+      "Hand-feed giraffes",
+      "Conservation education",
+      "Nature trail",
+      "Photo opportunities"
+    ],
+    "tips": [
+      "Arrive early to avoid crowds",
+      "Combine with Karen Blixen Museum nearby"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1547721064-da6cfb341207?w=800"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Giraffe_Centre_August_2025_04.jpg/1280px-Giraffe_Centre_August_2025_04.jpg"
     ],
     "action_type": "ticket",
     "is_hidden_gem": false,
     "is_trending": true,
     "rating": 4.6,
-    "travel_time_from_nairobi": "25 min from Nairobi"
+    "travel_time_from_nairobi": "25 min from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Giraffe_Centre_August_2025_04.jpg/1280px-Giraffe_Centre_August_2025_04.jpg",
+        "author": "Samwalton9",
+        "license": "CC BY 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Giraffe_Centre_August_2025_04.jpg",
+        "representative": false
+      }
+    ]
   },
   {
     "name": "Spring Valley Coffee",
@@ -347,19 +692,47 @@
     "price_max": 1500,
     "duration_minutes": 60,
     "best_time": "Afternoon",
-    "tags": ["coffee", "quiet", "wifi", "reading"],
-    "moods": ["peaceful", "romantic"],
-    "companions": ["solo", "couple"],
-    "highlights": ["Quiet atmosphere", "Specialty coffee", "Outdoor garden seating", "Free Wi-Fi"],
-    "tips": ["Perfect for remote work", "Try the pour-over"],
+    "tags": [
+      "coffee",
+      "quiet",
+      "wifi",
+      "reading"
+    ],
+    "moods": [
+      "peaceful",
+      "romantic"
+    ],
+    "companions": [
+      "solo",
+      "couple"
+    ],
+    "highlights": [
+      "Quiet atmosphere",
+      "Specialty coffee",
+      "Outdoor garden seating",
+      "Free Wi-Fi"
+    ],
+    "tips": [
+      "Perfect for remote work",
+      "Try the pour-over"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1501339847302-ac794a0a89aa?w=800"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Coffee_at_the_Aero_Club_of_East_Africa.jpg/1280px-Coffee_at_the_Aero_Club_of_East_Africa.jpg"
     ],
     "action_type": "directions",
     "is_hidden_gem": true,
     "is_trending": false,
     "rating": 4.5,
-    "travel_time_from_nairobi": "15 min from Nairobi"
+    "travel_time_from_nairobi": "15 min from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Coffee_at_the_Aero_Club_of_East_Africa.jpg/1280px-Coffee_at_the_Aero_Club_of_East_Africa.jpg",
+        "author": "Darouet",
+        "license": "CC BY-SA 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Coffee_at_the_Aero_Club_of_East_Africa.jpg",
+        "representative": true
+      }
+    ]
   },
   {
     "name": "Kitengela Glass Art",
@@ -374,19 +747,49 @@
     "price_max": 2000,
     "duration_minutes": 120,
     "best_time": "Weekday afternoons",
-    "tags": ["art", "culture", "photography", "unique"],
-    "moods": ["curious", "adventurous", "romantic"],
-    "companions": ["couple", "friends", "solo"],
-    "highlights": ["Blown glass studio", "Sculpture garden", "River crossing", "Peacocks and art"],
-    "tips": ["Wear comfortable shoes for uneven paths", "Great for Instagram shots"],
+    "tags": [
+      "art",
+      "culture",
+      "photography",
+      "unique"
+    ],
+    "moods": [
+      "curious",
+      "adventurous",
+      "romantic"
+    ],
+    "companions": [
+      "couple",
+      "friends",
+      "solo"
+    ],
+    "highlights": [
+      "Blown glass studio",
+      "Sculpture garden",
+      "River crossing",
+      "Peacocks and art"
+    ],
+    "tips": [
+      "Wear comfortable shoes for uneven paths",
+      "Great for Instagram shots"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1515405295570-31a21aabb077?w=800"
+      "https://upload.wikimedia.org/wikipedia/commons/4/44/Kitengela_Glass_Making.jpg"
     ],
     "action_type": "directions",
     "is_hidden_gem": true,
     "is_trending": false,
     "rating": 4.7,
-    "travel_time_from_nairobi": "45 min from Nairobi"
+    "travel_time_from_nairobi": "45 min from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Kitengela_Glass_Making.jpg",
+        "author": "FaithMwanyolo",
+        "license": "CC BY-SA 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Kitengela_Glass_Making.jpg",
+        "representative": false
+      }
+    ]
   },
   {
     "name": "Oloolua Nature Trail",
@@ -401,20 +804,49 @@
     "price_max": 400,
     "duration_minutes": 120,
     "best_time": "Morning",
-    "tags": ["hiking", "nature", "waterfall", "hidden"],
-    "moods": ["peaceful", "adventurous"],
-    "companions": ["solo", "couple", "friends"],
-    "highlights": ["Forest waterfall", "Small caves", "Quiet trails", "Bird watching"],
-    "tips": ["Go with a friend for safety", "Trail can be muddy after rain"],
+    "tags": [
+      "hiking",
+      "nature",
+      "waterfall",
+      "hidden"
+    ],
+    "moods": [
+      "peaceful",
+      "adventurous"
+    ],
+    "companions": [
+      "solo",
+      "couple",
+      "friends"
+    ],
+    "highlights": [
+      "Forest waterfall",
+      "Small caves",
+      "Quiet trails",
+      "Bird watching"
+    ],
+    "tips": [
+      "Go with a friend for safety",
+      "Trail can be muddy after rain"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Oloolua_Nature_Trail_-Nairobi.jpg/1280px-Oloolua_Nature_Trail_-Nairobi.jpg"
     ],
     "action_type": "directions",
     "is_hidden_gem": true,
     "is_trending": false,
     "rating": 4.4,
     "difficulty": "easy",
-    "travel_time_from_nairobi": "30 min from Nairobi"
+    "travel_time_from_nairobi": "30 min from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Oloolua_Nature_Trail_-Nairobi.jpg/1280px-Oloolua_Nature_Trail_-Nairobi.jpg",
+        "author": "Cmwaura",
+        "license": "CC BY-SA 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Oloolua_Nature_Trail_-Nairobi.jpg",
+        "representative": false
+      }
+    ]
   },
   {
     "name": "Nairobi Gallery",
@@ -429,19 +861,47 @@
     "price_max": 500,
     "duration_minutes": 90,
     "best_time": "Weekday afternoons",
-    "tags": ["art", "culture", "history", "indoor"],
-    "moods": ["peaceful", "curious"],
-    "companions": ["solo", "couple"],
-    "highlights": ["Murumbi collection", "Historic architecture", "Rotating exhibitions", "Central location"],
-    "tips": ["Photography rules vary by exhibition", "Combine with nearby city walk"],
+    "tags": [
+      "art",
+      "culture",
+      "history",
+      "indoor"
+    ],
+    "moods": [
+      "peaceful",
+      "curious"
+    ],
+    "companions": [
+      "solo",
+      "couple"
+    ],
+    "highlights": [
+      "Murumbi collection",
+      "Historic architecture",
+      "Rotating exhibitions",
+      "Central location"
+    ],
+    "tips": [
+      "Photography rules vary by exhibition",
+      "Combine with nearby city walk"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1566127444979-b3faf2aee547?w=800"
+      "https://upload.wikimedia.org/wikipedia/commons/b/bd/Kenya_national_museum%2CKENYATTA_AVENUE%2Cnairobi.JPG"
     ],
     "action_type": "ticket",
     "is_hidden_gem": true,
     "is_trending": false,
     "rating": 4.5,
-    "travel_time_from_nairobi": "Central Nairobi"
+    "travel_time_from_nairobi": "Central Nairobi",
+    "image_credits": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Kenya_national_museum%2CKENYATTA_AVENUE%2Cnairobi.JPG",
+        "author": "Dominic imbuga",
+        "license": "CC BY-SA 3.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Kenya_national_museum,KENYATTA_AVENUE,nairobi.JPG",
+        "representative": false
+      }
+    ]
   },
   {
     "name": "Lord Erroll Restaurant",
@@ -456,19 +916,45 @@
     "price_max": 8000,
     "duration_minutes": 120,
     "best_time": "Evening",
-    "tags": ["fine-dining", "date-night", "garden"],
-    "moods": ["romantic", "peaceful"],
-    "companions": ["couple"],
-    "highlights": ["Garden dining", "Fine Kenyan-European cuisine", "Special occasion atmosphere", "Wine selection"],
-    "tips": ["Reserve ahead for weekends", "Dress smart casual"],
+    "tags": [
+      "fine-dining",
+      "date-night",
+      "garden"
+    ],
+    "moods": [
+      "romantic",
+      "peaceful"
+    ],
+    "companions": [
+      "couple"
+    ],
+    "highlights": [
+      "Garden dining",
+      "Fine Kenyan-European cuisine",
+      "Special occasion atmosphere",
+      "Wine selection"
+    ],
+    "tips": [
+      "Reserve ahead for weekends",
+      "Dress smart casual"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Flaky_layered_chapati_served_at_The_Well_in_Karen%2C_Nairobi.jpg/1280px-Flaky_layered_chapati_served_at_The_Well_in_Karen%2C_Nairobi.jpg"
     ],
     "action_type": "reservation",
     "is_hidden_gem": false,
     "is_trending": false,
     "rating": 4.7,
-    "travel_time_from_nairobi": "20 min from Nairobi"
+    "travel_time_from_nairobi": "20 min from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Flaky_layered_chapati_served_at_The_Well_in_Karen%2C_Nairobi.jpg/1280px-Flaky_layered_chapati_served_at_The_Well_in_Karen%2C_Nairobi.jpg",
+        "author": "Lebu Ayiga",
+        "license": "CC BY-SA 4.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Flaky_layered_chapati_served_at_The_Well_in_Karen,_Nairobi.jpg",
+        "representative": true
+      }
+    ]
   },
   {
     "name": "Lake Naivasha Crescent Island",
@@ -483,19 +969,48 @@
     "price_max": 4000,
     "duration_minutes": 360,
     "best_time": "Morning",
-    "tags": ["wildlife", "nature", "photography", "adventure"],
-    "moods": ["adventurous", "peaceful"],
-    "companions": ["couple", "family", "friends"],
-    "highlights": ["Walk with wildlife", "Out of Africa filming location", "Lake views", "Boat transfer"],
-    "tips": ["Start early from Nairobi", "Combine with Hell's Gate nearby"],
+    "tags": [
+      "wildlife",
+      "nature",
+      "photography",
+      "adventure"
+    ],
+    "moods": [
+      "adventurous",
+      "peaceful"
+    ],
+    "companions": [
+      "couple",
+      "family",
+      "friends"
+    ],
+    "highlights": [
+      "Walk with wildlife",
+      "Out of Africa filming location",
+      "Lake views",
+      "Boat transfer"
+    ],
+    "tips": [
+      "Start early from Nairobi",
+      "Combine with Hell's Gate nearby"
+    ],
     "images": [
-      "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=800"
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Naivasha_lake.jpg/1280px-Naivasha_lake.jpg"
     ],
     "action_type": "ticket",
     "is_hidden_gem": false,
     "is_trending": true,
     "rating": 4.9,
     "difficulty": "easy",
-    "travel_time_from_nairobi": "2 hrs from Nairobi"
+    "travel_time_from_nairobi": "2 hrs from Nairobi",
+    "image_credits": [
+      {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Naivasha_lake.jpg/1280px-Naivasha_lake.jpg",
+        "author": "undeklinable from España",
+        "license": "CC BY-SA 2.0",
+        "source_url": "https://commons.wikimedia.org/wiki/File:Naivasha_lake.jpg",
+        "representative": false
+      }
+    ]
   }
 ]

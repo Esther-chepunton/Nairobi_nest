@@ -12,7 +12,8 @@ Save favourites, build day plans you can share, and book a local guide with **M-
 - **Favourites, visited places, "because you liked…"**
 - **Day planner** with shareable public links
 - **Guide booking + M-Pesa STK Push.** The phone gets a PIN prompt. The booking is confirmed by the Daraja callback, or by polling Daraja's STK query when the callback can't reach the server (e.g. localhost).
-- **Data pipeline.** A daily GitHub Action ingests OpenStreetMap + Wikipedia, de-duplicates, filters out non-experiences (cities, airports, hotels) and rebuilds the search index. Every place shows its source attribution.
+- **Kenya only, Nairobi first.** Places outside Kenya's border are never stored or shown. Ranking favours Nairobi, then its neighbouring counties (Kiambu, Kajiado, Machakos), then day trips.
+- **Data pipeline.** A daily GitHub Action ingests OpenStreetMap + Wikipedia, de-duplicates, filters out non-experiences (cities, airports, hotels) and rebuilds the search index. Every place shows its source attribution and photo credit.
 
 ## Local development
 

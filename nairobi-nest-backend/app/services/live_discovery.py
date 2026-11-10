@@ -17,6 +17,8 @@ from app.models import Favorite, Place, SearchCache, db
 from app.services.place_identity import make_place_key, place_key_from_place, resolve_place_ref
 from config import Config
 from ingestion.registry import get_adapter, list_enabled_adapters
+from pipeline.geo import in_kenya, location_or_nairobi, region_for
+from pipeline.normalizer import is_discoverable
 from pipeline.loader import load_normalized_draft
 from search.query_parser import parse_query
 
@@ -34,6 +36,8 @@ _prune_counter = 0
 _PRUNE_EVERY_N_READS = 25
 _live_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="live-discovery")
 CATALOG_CANDIDATE_LIMIT = 400
+# Score lift by region tier (pipeline.geo): Nairobi > neighbouring counties > day trips > rest of Kenya.
+REGION_BOOST = {1: 0.15, 2: 0.10, 3: 0.04, 4: 0.0}
 
 
 def live_discovery_enabled() -> bool:
@@ -43,13 +47,25 @@ def live_discovery_enabled() -> bool:
         return False
 
 
+def _nairobi_proximity():
+    """SQL sort key: squared degrees from the Nairobi CBD (works on SQLite and Postgres).
+
+    Candidate lists are capped, so pick the nearest places first; the ranking engine then
+    weighs region tier, distance and intent.
+    """
+    lat0, lon0 = NAIROBI["latitude"], NAIROBI["longitude"]
+    return (Place.latitude - lat0) * (Place.latitude - lat0) + (Place.longitude - lon0) * (Place.longitude - lon0)
+
+
 def catalog_payloads(intent: Dict[str, Any], limit: int = 100) -> List[Dict[str, Any]]:
     """DB-first candidates: published places from the catalog (kept fresh by scheduled ingestion).
 
     The recommendation engine scores and ranks these, so we only pre-filter lightly
     (category / text) and fall back to the whole catalog if the filter is too narrow.
     """
-    base = Place.query.filter(Place.is_published.is_(True))
+    base = Place.query.filter(
+        Place.is_published.is_(True), Place.latitude.isnot(None), Place.longitude.isnot(None)
+    )
     filtered = base
     if intent.get("category"):
         filtered = filtered.filter(Place.category == intent["category"])
@@ -59,16 +75,20 @@ def catalog_payloads(intent: Dict[str, Any], limit: int = 100) -> List[Dict[str,
         filtered = filtered.filter(
             Place.name.ilike(like) | Place.description.ilike(like) | Place.location_name.ilike(like)
         )
-    order = (Place.confidence_score.desc(), Place.id.asc())
+    order = (_nairobi_proximity(), Place.confidence_score.desc(), Place.id.asc())
     rows = filtered.order_by(*order).limit(CATALOG_CANDIDATE_LIMIT).all() if filtered is not base else []
     if len(rows) < 5:
         seen = {r.id for r in rows}
         rows += [r for r in base.order_by(*order).limit(CATALOG_CANDIDATE_LIMIT).all() if r.id not in seen]
     out = []
-    for p in rows[: max(limit, 1)]:
+    for p in rows:
+        if not in_kenya(p.latitude, p.longitude):
+            continue
         data = p.to_dict(include_sources=True)
         data["place_key"] = place_key_from_place(p)
         out.append(data)
+        if len(out) >= max(limit, 1):
+            break
     return out
 
 
@@ -148,12 +168,24 @@ def get_cached_payloads(intent: Dict[str, Any]) -> Optional[List[Dict[str, Any]]
             db.session.rollback()
         return None
     if _is_payload_list(row.results):
-        return list(row.results)
+        return [p for p in row.results if is_servable_payload(p)] or None
     # Legacy id-list cache → hydrate from Place cache table if still warm.
     places = Place.query.filter(Place.id.in_(row.results or [])).all()
     order = {pid: i for i, pid in enumerate(row.results or [])}
     places.sort(key=lambda p: order.get(p.id, 999))
-    return [p.to_dict(include_sources=True) for p in places]
+    return [d for d in (p.to_dict(include_sources=True) for p in places) if is_servable_payload(d)] or None
+
+
+def is_servable_payload(payload: Dict[str, Any]) -> bool:
+    """A place we're willing to show: published, inside Kenya, and an actual experience.
+
+    Cached payloads were stored before these rules existed, so they're re-checked on read.
+    """
+    if not isinstance(payload, dict) or payload.get("is_published") is False:
+        return False
+    if not in_kenya(payload.get("latitude"), payload.get("longitude")):
+        return False
+    return is_discoverable(payload.get("name") or "", payload.get("description") or "")
 
 
 def store_cache_payloads(
@@ -223,8 +255,8 @@ def draft_to_payload(draft) -> Dict[str, Any]:
 
 
 def _live_fetch_drafts(intent: Dict[str, Any], max_per_source: int = 25) -> List:
-    lat = float(intent.get("latitude") or NAIROBI["latitude"])
-    lon = float(intent.get("longitude") or NAIROBI["longitude"])
+    # Search around the visitor only when they're in Kenya; otherwise around Nairobi.
+    lat, lon = location_or_nairobi(intent.get("latitude"), intent.get("longitude"))
     drafts = []
     enabled = list_enabled_adapters()
 
@@ -272,6 +304,8 @@ def _live_fetch_drafts(intent: Dict[str, Any], max_per_source: int = 25) -> List
     seen = set()
     unique = []
     for d in drafts:
+        if not in_kenya(d.latitude, d.longitude):
+            continue
         key = make_place_key(d.source_name, d.source_id)
         if key in seen:
             continue
@@ -443,10 +477,12 @@ def get_carousel_payloads(kind: str = "trending", limit: int = 12) -> List[Dict[
     """
     ttl = _ttl_seconds()
     cutoff = datetime.utcnow() - timedelta(seconds=max(ttl, 3600))  # at least 1h window
-    query = Place.query.filter(Place.is_published.is_(True))
+    query = Place.query.filter(
+        Place.is_published.is_(True), Place.latitude.isnot(None), Place.longitude.isnot(None)
+    )
     if live_discovery_enabled():
         query = query.filter(Place.last_updated >= cutoff)
-    places = query.order_by(Place.confidence_score.desc(), Place.last_updated.desc()).limit(80).all()
+    places = query.order_by(_nairobi_proximity(), Place.confidence_score.desc()).limit(200).all()
 
     fav_counts: Dict[int, int] = {}
     for place_id, in (
@@ -456,7 +492,11 @@ def get_carousel_payloads(kind: str = "trending", limit: int = 12) -> List[Dict[
 
     scored = []
     for p in places:
-        score = (p.confidence_score or 0.5) + 0.05 * fav_counts.get(p.id, 0)
+        region = region_for(p.latitude, p.longitude)
+        if region is None:
+            continue
+        # Nairobi first, then neighbouring counties, then day trips.
+        score = (p.confidence_score or 0.5) + 0.05 * fav_counts.get(p.id, 0) + REGION_BOOST[region["tier"]]
         if kind == "trending":
             score += 0.1 if p.is_trending else 0
         elif kind == "hidden_gem":
@@ -502,7 +542,7 @@ def recent_cache_places(limit: int = 50) -> List[Dict[str, Any]]:
             continue
         for p in row.results:
             key = p.get("place_key")
-            if not key or key in seen:
+            if not key or key in seen or not is_servable_payload(p):
                 continue
             seen.add(key)
             payloads.append(p)
@@ -520,7 +560,7 @@ def recent_cache_places(limit: int = 50) -> List[Dict[str, Any]]:
     )
     for p in warm:
         key = place_key_from_place(p)
-        if key in seen:
+        if key in seen or not in_kenya(p.latitude, p.longitude):
             continue
         seen.add(key)
         data = p.to_dict(include_sources=True)
