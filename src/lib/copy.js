@@ -127,10 +127,6 @@ export const placeDetail = {
   sidebar: {
     guides: "Go with someone who knows",
     stories: "Stories to spark you",
-    newsletterTitle: "Stay curious",
-    newsletterBody: "Weekly hidden gems and stories from across Kenya.",
-    newsletterPlaceholder: "your@email.com",
-    newsletterCta: "Subscribe",
   },
 };
 
@@ -237,10 +233,15 @@ export const footer = {
   },
   about: "About",
   ourStory: "Our story",
-  newsletterTitle: "Stay curious",
-  newsletterPlaceholder: "your@email.com",
-  newsletterCta: "Subscribe",
+  projectTitle: "This project",
+  projectLinks: {
+    source: "Source code on GitHub",
+    demo: "How demo mode works",
+    data: "Data sources & credits",
+  },
 };
+
+export const REPO_URL = "https://github.com/Esther-chepunton/Nairobi_nest";
 
 export const loading = {
   generic: "Just a moment…",
@@ -274,7 +275,6 @@ export const toast = {
   addPlaceFailed: "Couldn't add that experience — try again.",
   mpesaSent: "Check your phone — M-Pesa prompt sent",
   paymentFailed: "Payment didn't go through — try again.",
-  newsletter: "You're subscribed — welcome aboard",
   fillAllFields: "Fill in all fields to continue",
 };
 

@@ -523,6 +523,9 @@ def get_carousel_payloads(kind: str = "trending", limit: int = 12) -> List[Dict[
     return payloads[:limit]
 
 
+MAP_RADIUS_DEGREES = 0.36  # ~40 km around the Nairobi CBD
+
+
 def recent_cache_places(limit: int = 50) -> List[Dict[str, Any]]:
     """Map / explore: recent SearchCache payloads + warm Place rows."""
     cutoff = datetime.utcnow() - timedelta(seconds=_ttl_seconds())
@@ -552,10 +555,12 @@ def recent_cache_places(limit: int = 50) -> List[Dict[str, Any]]:
     warm_query = Place.query.filter(Place.is_published.is_(True))
     if live_discovery_enabled():
         warm_query = warm_query.filter(Place.last_updated >= cutoff)
-    # Nairobi first, like search and the carousels.
+    # Nairobi first, like search, but spread across greater Nairobi (~40 km) rather than
+    # the 50 places nearest the CBD, which would all stack on one spot on the map.
     warm = (
         warm_query.filter(Place.latitude.isnot(None), Place.longitude.isnot(None))
-        .order_by(_nairobi_proximity(), Place.confidence_score.desc())
+        .filter(_nairobi_proximity() <= MAP_RADIUS_DEGREES ** 2)
+        .order_by(Place.confidence_score.desc(), Place.is_hidden_gem.desc(), Place.id.asc())
         .limit(limit)
         .all()
     )

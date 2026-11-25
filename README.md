@@ -6,6 +6,16 @@ Save favourites, build day plans you can share, and book a local guide with **M-
 
 **Stack:** React 19 + Vite + Tailwind · Flask + SQLAlchemy · Postgres (Neon) · OpenStreetMap & Wikipedia data · Safaricom Daraja (M-Pesa STK Push)
 
+**Live demo: [nairobi-nest.vercel.app](https://nairobi-nest.vercel.app)**. Click **Sign in → Try the demo account**,
+then book a guide and pay on the on-screen phone (no real money moves). The free API server sleeps
+when idle, so the first load can take up to a minute.
+
+| Home | Map of greater Nairobi |
+|------|------------------------|
+| ![Home page: mood, time, budget and company search](docs/screenshots/home.jpg) | ![Map with places across greater Nairobi](docs/screenshots/map.jpg) |
+| **Place page** | **Simulated M-Pesa payment (demo mode)** |
+| ![Karura Forest place page with nearby places](docs/screenshots/place.jpg) | ![On-screen phone asking for the M-Pesa PIN](docs/screenshots/mpesa-demo.jpg) |
+
 ## Demo mode (default)
 
 The deployed portfolio version runs with **no paid or keyed APIs**, but every flow works end to end:
@@ -16,6 +26,7 @@ The deployed portfolio version runs with **no paid or keyed APIs**, but every fl
 | M-Pesa | Simulated STK push: an on-screen phone asks for a PIN; approve, cancel, wrong PIN or insufficient balance all feed a Daraja-shaped callback into the real callback handler | Safaricom Daraja (sandbox or production) |
 | Weather | Simulated Nairobi weather (daily temperature curve, rainy-season showers) | OpenWeather |
 | Accounts | Sign-up works, plus a one-click **Try the demo account** | Sign-up only |
+| Map tiles | OpenStreetMap's own tiles, no key, darkened with CSS | Same |
 
 The app shows a **Demo** badge and footer note whenever demo mode is on (from `GET /api/meta`).
 To switch to real data, set `DEMO_MODE=0` and provide `DATABASE_URL`, the Daraja keys and
@@ -87,7 +98,7 @@ CI runs both on every push (`.github/workflows/ci.yml`).
 | Frontend | Vercel (`vercel.json` handles client-side routes). Set `VITE_API_URL` to the Render URL. |
 | API | Render free web service, via `render.yaml` |
 | Database | Neon Postgres free. Paste the connection string as `DATABASE_URL` on Render. |
-| Daily data refresh | GitHub Actions (`.github/workflows/ingest.yml`). Add `DATABASE_URL` as a repo secret. |
+| Daily data refresh | GitHub Actions (`.github/workflows/ingest.yml`). Skipped until you add `DATABASE_URL` as a repo secret (demo mode needs no refresh). |
 | Payments | Simulated in demo mode; Safaricom Daraja sandbox in live mode |
 
 Free Render services sleep when idle, so the first request after a quiet spell takes ~30–60 s.

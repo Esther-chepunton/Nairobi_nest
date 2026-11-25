@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BRAND, footer as footerCopy } from "../../lib/copy";
+import { BRAND, REPO_URL, footer as footerCopy } from "../../lib/copy";
 import { useAppMeta } from "../../lib/appMeta";
 import { KENYA_IMAGE_CREDITS } from "../../lib/kenyaImages";
 
@@ -29,11 +29,12 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <h4 className="font-medium text-kijiji-text mb-3">{footerCopy.newsletterTitle}</h4>
-          <div className="flex gap-2">
-            <input placeholder={footerCopy.newsletterPlaceholder} className="flex-1 text-sm" />
-            <button type="button" className="btn-primary text-sm px-4">{footerCopy.newsletterCta}</button>
-          </div>
+          <h4 className="font-medium text-kijiji-text mb-3">{footerCopy.projectTitle}</h4>
+          <ul className="space-y-2 text-sm text-muted">
+            <li><a href={REPO_URL} target="_blank" rel="noopener noreferrer">{footerCopy.projectLinks.source}</a></li>
+            <li><a href={`${REPO_URL}#demo-mode-default`} target="_blank" rel="noopener noreferrer">{footerCopy.projectLinks.demo}</a></li>
+            <li><a href={`${REPO_URL}/blob/main/docs/DATA_SOURCES.md`} target="_blank" rel="noopener noreferrer">{footerCopy.projectLinks.data}</a></li>
+          </ul>
         </div>
       </div>
       {isDemo && (

@@ -13,6 +13,7 @@ from app.models import (
 )
 from search.indexer import index_place
 
+# Guides are fictional demo people: no avatar photo, the frontend shows initials.
 GUIDES = [
     {
         "name": "James Mwangi",
@@ -22,7 +23,6 @@ GUIDES = [
         "price_per_hour": 2500,
         "rating": 4.9,
         "review_count": 47,
-        "avatar_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200",
     },
     {
         "name": "Amina Hassan",
@@ -32,7 +32,6 @@ GUIDES = [
         "price_per_hour": 2000,
         "rating": 4.8,
         "review_count": 62,
-        "avatar_url": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200",
     },
     {
         "name": "Peter Kipchoge",
@@ -42,7 +41,6 @@ GUIDES = [
         "price_per_hour": 3000,
         "rating": 4.9,
         "review_count": 38,
-        "avatar_url": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200",
     },
     {
         "name": "Grace Wanjiku",
@@ -52,7 +50,6 @@ GUIDES = [
         "price_per_hour": 3500,
         "rating": 4.7,
         "review_count": 29,
-        "avatar_url": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200",
     },
     {
         "name": "David Ochieng",
@@ -62,7 +59,6 @@ GUIDES = [
         "price_per_hour": 4000,
         "rating": 5.0,
         "review_count": 55,
-        "avatar_url": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200",
     },
 ]
 
@@ -171,10 +167,20 @@ def _sync_seed_photos(seed_rows):
         db.session.commit()
 
 
+def _drop_stock_guide_photos():
+    """Older databases gave the demo guides Unsplash stock portraits of real strangers."""
+    stale = Guide.query.filter(Guide.avatar_url.like("https://images.unsplash.com/%")).all()
+    for guide in stale:
+        guide.avatar_url = None
+    if stale:
+        db.session.commit()
+
+
 def bootstrap_catalog():
     """One-time bootstrap from legacy seed file into canonical DB with source attribution."""
     _backfill_place_metadata()
     places_data = _load_seed()
+    _drop_stock_guide_photos()
     if Place.query.first():
         _backfill_sources_for_existing_places()
         _sync_seed_photos(places_data)

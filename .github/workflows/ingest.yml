@@ -17,7 +17,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Demo mode needs no ingest (it ships a recorded snapshot). Until a real database is
+  # configured as the DATABASE_URL secret there is nowhere to store results, so skip.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      has_db: ${{ steps.db.outputs.has_db }}
+    steps:
+      - id: db
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -n "$DATABASE_URL" ]; then echo "has_db=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::DATABASE_URL secret not set (demo mode): skipping ingest"; fi
+
   ingest:
+    needs: check
+    if: needs.check.outputs.has_db == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:

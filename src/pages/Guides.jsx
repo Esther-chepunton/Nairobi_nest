@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import GuideAvatar from "../components/GuideAvatar";
 import { FaStar } from "react-icons/fa";
 import { getGuides } from "../lib/api";
 import { guides as guidesCopy } from "../lib/copy";
@@ -27,11 +28,7 @@ export default function Guides() {
                 to={`/guides/book?guide_id=${guide.id}`}
                 className="glass-card p-5 flex gap-4 hover:border-kijiji-accent/30 transition-all hover:-translate-y-1 block"
               >
-                <img
-                  src={guide.avatar_url}
-                  alt=""
-                  className="w-16 h-16 rounded-full object-cover shrink-0"
-                />
+                <GuideAvatar guide={guide} className="text-xl" />
                 <div>
                   <h3 className="font-serif text-lg text-kijiji-text">{guide.name}</h3>
                   <p className="text-xs text-kijiji-accent">{guide.specialties?.join(" · ")}</p>

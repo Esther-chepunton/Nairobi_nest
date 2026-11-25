@@ -136,6 +136,11 @@ body {
   border-radius: 16px;
 }
 
+/* Dark map from OpenStreetMap's standard (light) tiles. */
+.kijiji-dark-tiles {
+  filter: invert(100%) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+}
+
 .kijiji-marker-wrap {
   background: transparent !important;
   border: none !important;
