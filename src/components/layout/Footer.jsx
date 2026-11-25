@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { BRAND, footer as footerCopy } from "../../lib/copy";
+import { useAppMeta } from "../../lib/appMeta";
 import { KENYA_IMAGE_CREDITS } from "../../lib/kenyaImages";
 
 export default function Footer() {
+  const isDemo = !!useAppMeta()?.demo_mode;
   return (
     <footer className="bg-kijiji-mid border-t border-white/10 py-12 px-4 md:px-8">
       <div className="max-w-7xl mx-auto grid md:grid-cols-4 gap-8">
@@ -34,6 +36,9 @@ export default function Footer() {
           </div>
         </div>
       </div>
+      {isDemo && (
+        <p className="max-w-3xl mx-auto text-center text-xs text-kijiji-accent mt-8">{footerCopy.demo}</p>
+      )}
       <p className="text-center text-xs text-muted mt-8">{BRAND.copyright(new Date().getFullYear())}</p>
       <p className="max-w-3xl mx-auto text-center text-[11px] text-muted/70 mt-3 leading-relaxed">
         Photos via Wikimedia Commons:{" "}

@@ -1,6 +1,9 @@
 from datetime import datetime
 
+from flask import current_app
+
 from app.models import Place, PlaceFreshness, PlaceSearchDocument, db
+from ingestion.demo_catalog import demo_records, demo_sources
 from ingestion.registry import get_adapter, list_enabled_adapters
 from jobs.queue import complete_job, enqueue_job, fail_job
 from pipeline.embedder import embed_text
@@ -11,7 +14,11 @@ from search.indexer import index_all_places, index_place
 
 def run_ingest(source_name: str, cursor=None):
     adapter = get_adapter(source_name)
-    records, next_cursor = adapter.fetch(cursor)
+    if current_app.config.get("DEMO_MODE"):
+        # Replay the recorded API responses instead of calling OpenStreetMap/Wikipedia.
+        records, next_cursor = demo_records(source_name), None
+    else:
+        records, next_cursor = adapter.fetch(cursor)
     processed = 0
     for raw in records:
         try:
@@ -34,6 +41,21 @@ def run_ingest(source_name: str, cursor=None):
     if next_cursor:
         enqueue_job("ingest", {"source": source_name, "cursor": next_cursor}, priority=1)
     return processed
+
+
+def run_demo_seed():
+    """Load the recorded demo catalog through the normal pipeline, then tidy and index it."""
+    if not current_app.config.get("DEMO_MODE"):
+        return {}  # live deployments ingest from the real APIs (see .github/workflows/ingest.yml)
+    if db.engine.dialect.name == "sqlite":
+        # Thousands of small commits: skip the per-commit fsync. The demo database is
+        # rebuilt from the snapshot, so a crash mid-load costs nothing.
+        db.session.execute(db.text("PRAGMA synchronous=OFF"))
+        db.session.execute(db.text("PRAGMA journal_mode=MEMORY"))
+    counts = {source: run_ingest(source) for source in demo_sources()}
+    run_cleanup_catalog()
+    run_reindex()
+    return counts
 
 
 def run_reindex():

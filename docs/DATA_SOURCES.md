@@ -37,6 +37,15 @@ Every canonical place stores one or more rows in `place_sources` with:
 
 The React frontend displays source attribution on place detail pages via `SourceAttribution`.
 
+## Demo Snapshot
+
+In demo mode (`DEMO_MODE=1`, the default) the app makes no calls to OpenStreetMap or
+Wikipedia. `data/demo_catalog.json` holds recorded API responses (made with
+`scripts/record_demo_catalog.py`), and `python -m jobs.worker run --task demo_seed`
+replays them through the same normalise → Kenya check → de-duplicate → load → index
+pipeline as a live ingest. The snapshot keeps the original source IDs and URLs, so
+attribution works exactly as for live data.
+
 ## Geographic Scope: Kenya only, Nairobi first
 
 - **Kenya only.** A place is stored and shown only if its coordinates fall inside Kenya's national

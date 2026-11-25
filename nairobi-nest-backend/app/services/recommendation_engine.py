@@ -2,7 +2,6 @@
 
 import re
 
-from geopy.distance import geodesic
 
 from app.services.live_discovery import (
     REGION_BOOST,
@@ -10,7 +9,7 @@ from app.services.live_discovery import (
     discover_place_payloads,
     live_discovery_enabled,
 )
-from pipeline.geo import location_or_nairobi, region_for
+from pipeline.geo import distance_km, location_or_nairobi, region_for
 
 NAIROBI_CENTER = (-1.286389, 36.817223)
 # REGION_BOOST (imported): score lift by region tier (see pipeline.geo):
@@ -20,7 +19,7 @@ NAIROBI_CENTER = (-1.286389, 36.817223)
 def _distance_km(lat1, lon1, lat2, lon2):
     if None in (lat1, lon1, lat2, lon2):
         return 50.0
-    return geodesic((lat1, lon1), (lat2, lon2)).km
+    return distance_km(lat1, lon1, lat2, lon2)
 
 
 def _get(place, key, default=None):

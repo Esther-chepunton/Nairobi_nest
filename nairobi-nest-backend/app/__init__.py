@@ -84,6 +84,21 @@ def create_app(test_config=None):
     def health_check():
         return jsonify({"status": "healthy", "message": "Kijiji API"})
 
+    @app.route("/api/meta")
+    def app_meta():
+        """Tells the frontend which integrations are real and which are simulated."""
+        demo = bool(app.config.get("DEMO_MODE"))
+        return jsonify(
+            {
+                "demo_mode": demo,
+                "payments": "simulated" if demo else "mpesa_" + (
+                    "production" if "api.safaricom" in app.config.get("MPESA_BASE_URL", "") else "sandbox"
+                ),
+                "weather": "simulated" if demo or not app.config.get("OPENWEATHER_API_KEY") else "openweather",
+                "places": "recorded_snapshot" if demo else "live_ingest",
+            }
+        )
+
     with app.app_context():
         db.create_all()
         migrate_sqlite_schema(app)

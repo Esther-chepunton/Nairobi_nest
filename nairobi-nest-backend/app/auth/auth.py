@@ -1,6 +1,7 @@
 import re
+import secrets
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, current_app, request, jsonify
 from flask_bcrypt import Bcrypt
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
@@ -57,10 +58,14 @@ def login():
     if not user or not bcrypt.check_password_hash(user.password, password):
         return jsonify({"error": "Invalid email or password"}), 401
 
+    return _session_payload(user)
+
+
+def _session_payload(user, message="Login successful"):
     access_token = create_access_token(identity=str(user.id))
     return jsonify(
         {
-            "message": "Login successful",
+            "message": message,
             "token": access_token,
             "user": {
                 "id": user.id,
@@ -70,6 +75,28 @@ def login():
             },
         }
     ), 200
+
+DEMO_EMAIL = "demo@kijiji.test"
+
+
+@auth.route('/demo', methods=['POST'])
+@limiter.limit("20 per minute")
+def demo_login():
+    """Demo mode only: sign in as a shared demo traveller, no password needed."""
+    if not current_app.config.get("DEMO_MODE"):
+        return jsonify({"error": "Not found"}), 404
+    user = User.query.filter_by(email=DEMO_EMAIL).first()
+    if not user:
+        # Random, never-shown password: the account is only reachable through this route.
+        user = User(
+            full_name="Demo Traveller",
+            email=DEMO_EMAIL,
+            password=bcrypt.generate_password_hash(secrets.token_urlsafe(24)).decode("utf-8"),
+        )
+        db.session.add(user)
+        db.session.commit()
+    return _session_payload(user, "Signed in to the demo account")
+
 
 @auth.route('/preferences', methods=['PATCH'])
 @jwt_required()

@@ -16,11 +16,11 @@ def no_network(monkeypatch):
     monkeypatch.setattr(requests.Session, "request", blocked)
 
 
-@pytest.fixture
-def app():
-    app = create_app(
+def make_app(**overrides):
+    return create_app(
         {
             "TESTING": True,
+            "DEMO_MODE": False,
             "SQLALCHEMY_DATABASE_URI": "sqlite://",
             "RATELIMIT_ENABLED": False,
             "LIVE_DISCOVERY_ENABLED": False,
@@ -28,8 +28,14 @@ def app():
             "MPESA_CONSUMER_SECRET": "test-secret",
             "MPESA_PASSKEY": "test-passkey",
             "MPESA_SHORTCODE": "174379",
+            **overrides,
         }
     )
+
+
+@pytest.fixture
+def app():
+    app = make_app()
     with app.app_context():
         bootstrap_catalog()
         yield app

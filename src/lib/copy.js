@@ -193,6 +193,11 @@ export const auth = {
     toSignIn: "Already exploring? Sign in",
   },
   guest: "Continue without an account",
+  demo: {
+    cta: "Try the demo account",
+    hint: "No sign-up needed. Saves, day plans and bookings work as for a real user.",
+    toast: "Signed in as Demo Traveller.",
+  },
   toast: {
     welcomeBack: "Welcome back — let's explore.",
     accountCreated: "You're in. Your recommendations just got smarter.",
@@ -221,6 +226,8 @@ export const nav = {
 
 export const footer = {
   tagline: "Experiences worth remembering.",
+  demo:
+    "Demo mode: M-Pesa payments and weather are simulated, and places come from a recorded OpenStreetMap and Wikipedia snapshot. No real money moves.",
   discover: "Discover",
   links: {
     findExperiences: "Find experiences",
@@ -323,6 +330,19 @@ export const guides = {
     pay: "Pay with M-Pesa",
     cancel: "Cancel",
     phoneHint: "Sandbox test number: 0708374149",
+    demoPhoneHint: "Any Kenyan mobile number works, e.g. 0712 345 678.",
+    demoNotice: "Demo payment: M-Pesa is simulated, so no money moves. You'll approve the prompt on an on-screen phone.",
+    demoPhone: {
+      title: "M-PESA",
+      prompt: (amount) => `Do you want to pay KSh ${amount.toLocaleString()} to KIJIJI GUIDES? Enter your M-PESA PIN.`,
+      pinLabel: "M-PESA PIN",
+      pinHint: "Any 4 digits",
+      send: "Send",
+      cancel: "Cancel",
+      simulate: "Or simulate:",
+      insufficient: "Insufficient balance",
+      wrongPin: "Wrong PIN",
+    },
     status: {
       awaiting_payment: "Check your phone and enter your M-Pesa PIN…",
       confirmed: "Payment received — your guide is booked!",

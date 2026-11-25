@@ -9,6 +9,7 @@ from jobs.queue import claim_next_job, enqueue_job
 from jobs.tasks import (
     process_job,
     run_cleanup_catalog,
+    run_demo_seed,
     run_ingest,
     run_prune_cache,
     run_reindex,
@@ -22,6 +23,9 @@ def run_worker(task: str | None = None, source: str | None = None, max_jobs: int
         if task == "ingest" and source:
             count = run_ingest(source)
             print(f"Ingested {count} records from {source}")
+            return
+        if task == "demo_seed":
+            print(f"Loaded demo catalog: {run_demo_seed()}")
             return
         if task == "reindex":
             count = run_reindex()

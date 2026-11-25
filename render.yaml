@@ -1,5 +1,10 @@
 # Render Blueprint — free tier only.
 #
+# DEMO_MODE=1 (portfolio default): no paid or keyed APIs. M-Pesa and weather are simulated,
+# and the build loads ~3,000 real Kenyan places from a recorded OpenStreetMap/Wikipedia
+# snapshot (data/demo_catalog.json) into SQLite. Each restart resets the demo to that state.
+# Set DEMO_MODE=0 and fill in DATABASE_URL + the Daraja keys to run it for real.
+#
 # Database: Neon Postgres (free, never expires). Create a project at https://neon.tech,
 # copy the pooled connection string, and paste it as DATABASE_URL when Render asks.
 # Scheduled ingestion runs on GitHub Actions (.github/workflows/ingest.yml), not Render
@@ -14,7 +19,8 @@ services:
     runtime: python
     plan: free
     rootDir: nairobi-nest-backend
-    buildCommand: pip install -r requirements.txt
+    # demo_seed does nothing unless DEMO_MODE=1.
+    buildCommand: pip install -r requirements.txt && python -m jobs.worker run --task demo_seed
     # Tables are created on boot (db.create_all + additive column migrations).
     startCommand: gunicorn "run:app" --bind 0.0.0.0:$PORT --workers 2 --timeout 60
     healthCheckPath: /
@@ -23,6 +29,8 @@ services:
         value: "3.12.8"
       - key: FLASK_ENV
         value: production
+      - key: DEMO_MODE
+        value: "1"
       - key: DATABASE_URL
         sync: false # Neon connection string (postgresql://...?sslmode=require)
       - key: CORS_ORIGINS

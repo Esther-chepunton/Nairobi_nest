@@ -27,6 +27,7 @@ jobs:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       OVERPASS_URL: ${{ vars.OVERPASS_URL }}
       FLASK_ENV: production
+      DEMO_MODE: "0" # always ingest from the live APIs here
       SECRET_KEY: ingest-job-does-not-issue-tokens-${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4

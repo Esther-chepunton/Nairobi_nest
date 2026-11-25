@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { createGuideBooking, getGuides, getPaymentStatus, getPlace, payGuideMpesa } from "../lib/api";
+import { createGuideBooking, getGuides, getPaymentStatus, getPlace, payGuideMpesa, respondDemoPayment } from "../lib/api";
+import { useAppMeta } from "../lib/appMeta";
+import DemoPhonePrompt from "../components/DemoPhonePrompt";
 import { placePath } from "../lib/placeIdentity";
 import { guides as guidesCopy, loading, toast as toastCopy } from "../lib/copy";
 
@@ -40,6 +42,8 @@ export default function GuideCheckout() {
   const [bookingId, setBookingId] = useState(null);
   const [payment, setPayment] = useState(null); // { status, message, mpesa_receipt }
   const pollTimer = useRef(null);
+  const [demoBusy, setDemoBusy] = useState(false);
+  const isDemo = !!useAppMeta()?.demo_mode;
 
   useEffect(() => () => window.clearTimeout(pollTimer.current), []);
 
@@ -80,6 +84,22 @@ export default function GuideCheckout() {
     }, POLL_INTERVAL_MS);
   };
 
+  // Demo mode: the on-screen phone answers the prompt; then check the result straight away.
+  const handleDemoResponse = async (action) => {
+    setDemoBusy(true);
+    try {
+      await respondDemoPayment(bookingId, action);
+      window.clearTimeout(pollTimer.current);
+      const result = await getPaymentStatus(bookingId);
+      setPayment(result);
+      if (result.status === "confirmed") toast.success(checkout.status.confirmed);
+    } catch (err) {
+      toast.error(err.message || toastCopy.paymentFailed);
+    } finally {
+      setDemoBusy(false);
+    }
+  };
+
   const handlePay = async (e) => {
     e.preventDefault();
     if (!guideId || !date || !phone) {
@@ -106,7 +126,7 @@ export default function GuideCheckout() {
 
       // The server charges the booking's own amount; the phone is normalised server-side.
       await payGuideMpesa({ phone_number: phone, guide_booking_id: id });
-      toast.info(toastCopy.mpesaSent);
+      if (!isDemo) toast.info(toastCopy.mpesaSent);
       setPayment({ status: "awaiting_payment" });
       pollPayment(id, Date.now());
     } catch (err) {
@@ -184,14 +204,22 @@ export default function GuideCheckout() {
               required
               disabled={formLocked}
             />
-            <p className="text-xs text-muted mt-1">{checkout.phoneHint}</p>
+            <p className="text-xs text-muted mt-1">{isDemo ? checkout.demoPhoneHint : checkout.phoneHint}</p>
           </div>
 
           <p className="text-kijiji-text font-medium">
             {checkout.total}: KSh {amount.toLocaleString()}
           </p>
 
-          {payment && (
+          {isDemo && !payment && (
+            <p className="rounded-lg bg-kijiji-accent/10 p-3 text-xs text-muted">{checkout.demoNotice}</p>
+          )}
+
+          {isDemo && awaiting && (
+            <DemoPhonePrompt amount={amount} phone={phone} onRespond={handleDemoResponse} busy={demoBusy} />
+          )}
+
+          {payment && !(isDemo && awaiting) && (
             <div
               role="status"
               className={`rounded-lg p-3 text-sm ${

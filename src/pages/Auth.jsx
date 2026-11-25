@@ -4,6 +4,7 @@ import { FaEnvelope, FaLock, FaUser } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { apiPost, claimSearchSession } from "../lib/api";
+import { useAppMeta } from "../lib/appMeta";
 import { auth as authCopy } from "../lib/copy";
 
 export default function Auth() {
@@ -13,25 +14,21 @@ export default function Auth() {
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const isDemo = !!useAppMeta()?.demo_mode;
 
   const persistSession = (token, user) => {
     localStorage.setItem("userToken", token);
     localStorage.setItem("userData", JSON.stringify(user));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const signIn = async (getSession, successMessage) => {
     setIsSubmitting(true);
-
     try {
-      if (!isLogin) {
-        await apiPost("/api/auth/signup", { full_name: fullName, email, password });
-      }
-      const data = await apiPost("/api/auth/login", { email, password });
+      const data = await getSession();
       persistSession(data.token, data.user);
       // Attach any anonymous search session to this account before redirect.
       await claimSearchSession().catch(() => null);
-      toast.success(isLogin ? authCopy.toast.welcomeBack : authCopy.toast.accountCreated);
+      toast.success(successMessage);
       const redirect = sessionStorage.getItem("authRedirect") || "/";
       sessionStorage.removeItem("authRedirect");
       navigate(redirect);
@@ -41,6 +38,21 @@ export default function Auth() {
       setIsSubmitting(false);
     }
   };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    signIn(
+      async () => {
+        if (!isLogin) {
+          await apiPost("/api/auth/signup", { full_name: fullName, email, password });
+        }
+        return apiPost("/api/auth/login", { email, password });
+      },
+      isLogin ? authCopy.toast.welcomeBack : authCopy.toast.accountCreated
+    );
+  };
+
+  const tryDemo = () => signIn(() => apiPost("/api/auth/demo", {}), authCopy.demo.toast);
 
   const continueAsGuest = () => {
     localStorage.setItem("kijiji_onboarded", "true");
@@ -115,6 +127,15 @@ export default function Auth() {
                 : authCopy.submit.signUp}
           </button>
         </form>
+
+        {isDemo && (
+          <div className="mt-4">
+            <button type="button" onClick={tryDemo} disabled={isSubmitting} className="btn-outline w-full">
+              {authCopy.demo.cta}
+            </button>
+            <p className="mt-2 text-center text-xs text-muted">{authCopy.demo.hint}</p>
+          </div>
+        )}
 
         <p className="mt-4 text-center text-muted text-sm">
           <button type="button" onClick={() => setIsLogin(!isLogin)} className="text-kijiji-accent">

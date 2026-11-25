@@ -8,11 +8,18 @@ Flow:
    The frontend polls this. While a booking is still awaiting payment it also asks
    Daraja directly (STK Push Query), so payments confirm even when Safaricom
    cannot reach the callback URL (e.g. local development on localhost).
+
+Demo mode (DEMO_MODE=1, the default) skips Safaricom entirely: step 2 records a
+"ws_CO_DEMO_..." checkout id, the frontend shows a simulated phone prompt, and
+POST /api/mpesa-demo/respond feeds a Daraja-shaped callback into the same handler
+Safaricom's real callback uses. No money moves and no keys are needed.
 """
 
 import base64
 import logging
 import re
+import secrets
+import string
 from datetime import datetime
 
 import requests
@@ -39,6 +46,10 @@ STILL_PROCESSING_ERROR = "500.001.1001"
 
 class MpesaError(Exception):
     pass
+
+
+def _demo():
+    return bool(current_app.config.get("DEMO_MODE"))
 
 
 def _cfg(key):
@@ -135,6 +146,22 @@ def mpesa_payment():
         "TransactionDesc": "Kijiji guide booking",
     }
 
+    if _demo():
+        booking.mpesa_checkout_id = f"ws_CO_DEMO_{booking.id}_{secrets.token_hex(6)}"
+        booking.phone_number = phone
+        booking.status = "awaiting_payment"
+        booking.payment_message = "Demo payment: approve it on the simulated phone"
+        db.session.commit()
+        return jsonify(
+            {
+                "status": "success",
+                "demo": True,
+                "message": "Demo M-Pesa prompt sent. No real money moves",
+                "checkout_request_id": booking.mpesa_checkout_id,
+                "booking": booking.to_dict(),
+            }
+        ), 200
+
     try:
         token = _access_token()
         resp = requests.post(
@@ -176,6 +203,11 @@ def mpesa_payment():
 def mpesa_callback():
     """Called by Safaricom. Always acknowledge so Daraja doesn't retry forever."""
     callback = (request.get_json(silent=True) or {}).get("Body", {}).get("stkCallback", {})
+    _handle_stk_callback(callback)
+    return jsonify({"ResultCode": 0, "ResultDesc": "Accepted"}), 200
+
+
+def _handle_stk_callback(callback: dict) -> GuideBooking | None:
     checkout_id = callback.get("CheckoutRequestID")
     result_code = callback.get("ResultCode")
 
@@ -192,7 +224,51 @@ def mpesa_callback():
         db.session.commit()
 
     logger.info("M-Pesa callback: checkout=%s result=%s matched=%s", checkout_id, result_code, bool(booking))
-    return jsonify({"ResultCode": 0, "ResultDesc": "Accepted"}), 200
+    return booking
+
+
+# What the customer does on the simulated phone -> the Daraja result it produces.
+DEMO_ACTIONS = {
+    "approve": (0, "The service request is processed successfully."),
+    "cancel": (1032, "Request cancelled by user"),
+    "insufficient_funds": (1, "The balance is insufficient for the transaction"),
+    "wrong_pin": (2001, "The initiator information is invalid."),
+}
+
+
+@mpesa_router.route("/mpesa-demo/respond", methods=["POST"])
+@jwt_required()
+def mpesa_demo_respond():
+    """Demo mode only: act as the customer's phone and Safaricom's callback."""
+    if not _demo():
+        return jsonify({"error": "Not found"}), 404
+    data = request.get_json() or {}
+    booking = _own_booking(data.get("guide_booking_id"))
+    if not booking:
+        return jsonify({"error": "Booking not found"}), 404
+    action = data.get("action", "approve")
+    if action not in DEMO_ACTIONS:
+        return jsonify({"error": f"action must be one of {', '.join(DEMO_ACTIONS)}"}), 400
+    if booking.status != "awaiting_payment":
+        return jsonify({"error": "This booking is not waiting for a payment"}), 409
+
+    code, desc = DEMO_ACTIONS[action]
+    callback = {
+        "CheckoutRequestID": booking.mpesa_checkout_id,
+        "ResultCode": code,
+        "ResultDesc": desc,
+    }
+    if code == 0:
+        receipt = "DEMO" + "".join(secrets.choice(string.ascii_uppercase + string.digits) for _ in range(6))
+        callback["CallbackMetadata"] = {
+            "Item": [
+                {"Name": "Amount", "Value": booking.amount},
+                {"Name": "MpesaReceiptNumber", "Value": receipt},
+                {"Name": "PhoneNumber", "Value": booking.phone_number},
+            ]
+        }
+    _handle_stk_callback(callback)
+    return jsonify({"status": booking.status, "message": booking.payment_message}), 200
 
 
 def _query_daraja(booking: GuideBooking) -> None:
@@ -228,7 +304,7 @@ def payment_status(booking_id):
     booking = _own_booking(booking_id)
     if not booking:
         return jsonify({"error": "Booking not found"}), 404
-    if booking.status == "awaiting_payment" and booking.mpesa_checkout_id:
+    if booking.status == "awaiting_payment" and booking.mpesa_checkout_id and not _demo():
         _query_daraja(booking)
     return jsonify(
         {

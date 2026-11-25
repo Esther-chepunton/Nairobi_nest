@@ -16,7 +16,16 @@ def _normalize_database_url(url):
     return url
 
 
+def _flag(name, default):
+    return os.environ.get(name, default).strip().lower() in ("1", "true", "yes", "on")
+
+
 class Config:
+    # Demo mode (the default) runs the whole product with no paid or keyed APIs:
+    # M-Pesa payments are simulated, weather is simulated, and place data comes from a
+    # recorded OpenStreetMap/Wikipedia snapshot (data/demo_catalog.json).
+    # Set DEMO_MODE=0 to use the real Daraja, OpenWeather and live ingestion.
+    DEMO_MODE = _flag("DEMO_MODE", "1")
     SECRET_KEY = os.environ.get("SECRET_KEY") or DEFAULT_SECRET
     JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY") or SECRET_KEY
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(days=int(os.environ.get("JWT_EXPIRES_DAYS", "7")))

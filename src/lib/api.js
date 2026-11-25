@@ -163,6 +163,11 @@ export async function payGuideMpesa(payload) {
   return apiPost("/api/mpesa-payment", payload);
 }
 
+// Demo mode only: plays the customer's phone (approve, cancel, insufficient_funds, wrong_pin).
+export async function respondDemoPayment(bookingId, action) {
+  return apiPost("/api/mpesa-demo/respond", { guide_booking_id: bookingId, action });
+}
+
 export async function getPaymentStatus(bookingId) {
   const res = await apiFetch(`/api/guide-bookings/${bookingId}/payment-status`);
   const data = await res.json().catch(() => ({}));

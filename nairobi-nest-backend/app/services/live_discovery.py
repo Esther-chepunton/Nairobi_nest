@@ -552,9 +552,10 @@ def recent_cache_places(limit: int = 50) -> List[Dict[str, Any]]:
     warm_query = Place.query.filter(Place.is_published.is_(True))
     if live_discovery_enabled():
         warm_query = warm_query.filter(Place.last_updated >= cutoff)
+    # Nairobi first, like search and the carousels.
     warm = (
-        warm_query
-        .order_by(Place.last_updated.desc())
+        warm_query.filter(Place.latitude.isnot(None), Place.longitude.isnot(None))
+        .order_by(_nairobi_proximity(), Place.confidence_score.desc())
         .limit(limit)
         .all()
     )

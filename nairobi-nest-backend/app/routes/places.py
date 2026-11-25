@@ -1,8 +1,4 @@
-from datetime import datetime, timedelta
-
-from geopy.distance import geodesic
 from flask import Blueprint, current_app, jsonify, request
-from sqlalchemy import or_
 
 from app.models import Place
 from app.services.live_discovery import (
@@ -11,36 +7,26 @@ from app.services.live_discovery import (
     recent_cache_places,
 )
 from app.services.place_identity import resolve_place_ref
-from config import Config
+from pipeline.geo import distance_km
 
 places_bp = Blueprint("places", __name__)
 
 
 def _nearby_places(place, limit=4):
-    ttl = current_app.config.get("SEARCH_CACHE_TTL_SECONDS", Config.SEARCH_CACHE_TTL_SECONDS)
-    cutoff = datetime.utcnow() - timedelta(seconds=max(ttl, 3600))
+    if place.latitude is None or place.longitude is None:
+        return []
+    lat0, lon0 = place.latitude, place.longitude
+    # Rough nearest-first in SQL (squared degrees), then exact distance on the shortlist.
+    approx = (Place.latitude - lat0) * (Place.latitude - lat0) + (Place.longitude - lon0) * (Place.longitude - lon0)
     candidates = (
         Place.query.filter(Place.id != place.id, Place.is_published.is_(True))
         .filter(Place.latitude.isnot(None), Place.longitude.isnot(None))
-        .filter(Place.last_updated >= cutoff)
-        .limit(200)
+        .order_by(approx)
+        .limit(limit * 5)
         .all()
     )
-    if len(candidates) < 4:
-        candidates = (
-            Place.query.filter(Place.id != place.id, Place.is_published.is_(True))
-            .filter(Place.latitude.isnot(None), Place.longitude.isnot(None))
-            .limit(200)
-            .all()
-        )
-    scored = []
-    for p in candidates:
-        dist = geodesic(
-            (place.latitude, place.longitude), (p.latitude, p.longitude)
-        ).km
-        scored.append((dist, p))
-    scored.sort(key=lambda x: x[0])
-    return [p.to_dict() for _, p in scored[:limit]]
+    scored = sorted(candidates, key=lambda p: distance_km(lat0, lon0, p.latitude, p.longitude))
+    return [p.to_dict() for p in scored[:limit]]
 
 
 @places_bp.route("/places", methods=["GET"])

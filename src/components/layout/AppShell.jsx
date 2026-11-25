@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FaBars, FaTimes, FaUser } from "react-icons/fa";
 import { NAIROBI_CENTER } from "../../lib/intentDefaults";
-import { nav as navCopy } from "../../lib/copy";
+import { footer as footerCopy, nav as navCopy } from "../../lib/copy";
+import { useAppMeta } from "../../lib/appMeta";
 import { useGeolocation } from "../../hooks/useGeolocation";
 
 const NAV_ITEMS = [
@@ -19,6 +20,7 @@ export default function AppShell({ children }) {
   const navigate = useNavigate();
   const { location: geo } = useGeolocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const isDemo = !!useAppMeta()?.demo_mode;
   const hideNav = location.pathname === "/onboarding";
 
   const isLoggedIn = !!localStorage.getItem("userToken");
@@ -72,9 +74,19 @@ export default function AppShell({ children }) {
       {!hideNav && (
         <header className="sticky top-0 z-50 glass border-b border-white/10 px-4 md:px-8 py-3">
           <div className="max-w-7xl mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-            <Link to="/" className="font-serif text-xl text-kijiji-text justify-self-start">
-              Kijiji
-            </Link>
+            <div className="flex items-center gap-2 justify-self-start">
+              <Link to="/" className="font-serif text-xl text-kijiji-text">
+                Kijiji
+              </Link>
+              {isDemo && (
+                <span
+                  title={footerCopy.demo}
+                  className="rounded-full border border-kijiji-accent/50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-kijiji-accent"
+                >
+                  Demo
+                </span>
+              )}
+            </div>
 
             <nav className="hidden lg:flex items-center gap-6 text-sm justify-self-center">
               {NAV_ITEMS.map((item) => (

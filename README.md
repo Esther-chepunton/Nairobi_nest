@@ -6,6 +6,21 @@ Save favourites, build day plans you can share, and book a local guide with **M-
 
 **Stack:** React 19 + Vite + Tailwind · Flask + SQLAlchemy · Postgres (Neon) · OpenStreetMap & Wikipedia data · Safaricom Daraja (M-Pesa STK Push)
 
+## Demo mode (default)
+
+The deployed portfolio version runs with **no paid or keyed APIs**, but every flow works end to end:
+
+| Piece | Demo mode (`DEMO_MODE=1`) | Live mode (`DEMO_MODE=0`) |
+|-------|---------------------------|---------------------------|
+| Places & map | ~3,000 real Kenyan places from a recorded OpenStreetMap + Wikipedia snapshot (`data/demo_catalog.json`), loaded through the normal ingestion pipeline | Daily ingest from the live APIs |
+| M-Pesa | Simulated STK push: an on-screen phone asks for a PIN; approve, cancel, wrong PIN or insufficient balance all feed a Daraja-shaped callback into the real callback handler | Safaricom Daraja (sandbox or production) |
+| Weather | Simulated Nairobi weather (daily temperature curve, rainy-season showers) | OpenWeather |
+| Accounts | Sign-up works, plus a one-click **Try the demo account** | Sign-up only |
+
+The app shows a **Demo** badge and footer note whenever demo mode is on (from `GET /api/meta`).
+To switch to real data, set `DEMO_MODE=0` and provide `DATABASE_URL`, the Daraja keys and
+optionally `OPENWEATHER_API_KEY`. Refresh the snapshot with `python scripts/record_demo_catalog.py`.
+
 ## Features
 
 - **Intent search & recommendations.** Scores places on search text, distance, budget, time, mood, companions and your saved interests, and explains each match.
@@ -29,7 +44,14 @@ python run.py
 ```
 
 On first start it creates the SQLite database and seeds curated places and guides.
-Optional: pull real data with `python -m jobs.worker run --task ingest --source openstreetmap`
+Load the full demo catalog (about 2 minutes, once) with:
+
+```bash
+python -m jobs.worker run --task demo_seed
+```
+
+In live mode (`DEMO_MODE=0`), pull real data instead with
+`python -m jobs.worker run --task ingest --source openstreetmap`
 (set `OVERPASS_URL` in `.env` if the default Overpass server is slow from your network).
 
 ### Frontend (port 5173)
@@ -41,7 +63,9 @@ npm run dev
 
 `.env.development` points the app at `http://localhost:10000`.
 
-### M-Pesa sandbox
+### M-Pesa sandbox (live mode)
+
+In demo mode no keys are needed: pay with any Kenyan number and answer the on-screen phone.
 
 1. Create an app at [developer.safaricom.co.ke](https://developer.safaricom.co.ke) and copy its consumer key/secret.
 2. Put them in `nairobi-nest-backend/.env` with `MPESA_SHORTCODE=174379` and the sandbox passkey from the Daraja simulator.
@@ -64,7 +88,7 @@ CI runs both on every push (`.github/workflows/ci.yml`).
 | API | Render free web service, via `render.yaml` |
 | Database | Neon Postgres free. Paste the connection string as `DATABASE_URL` on Render. |
 | Daily data refresh | GitHub Actions (`.github/workflows/ingest.yml`). Add `DATABASE_URL` as a repo secret. |
-| Payments | Safaricom Daraja sandbox |
+| Payments | Simulated in demo mode; Safaricom Daraja sandbox in live mode |
 
 Free Render services sleep when idle, so the first request after a quiet spell takes ~30–60 s.
 The app shows a "waking up the server" message meanwhile.
