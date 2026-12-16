@@ -3,6 +3,8 @@
 An [MCP](https://modelcontextprotocol.io) server for **Kijiji**, so Claude (or any MCP client) can find places and experiences in Kenya.
 Ask *"find quiet cafés in Westlands"* and Claude calls `search_places`, which calls the Kijiji API.
 
+**Live endpoint: `https://kijiji-mcp.vercel.app/mcp`** (backed by `https://kijiji-backend.onrender.com`)
+
 ```
 Claude ──MCP──▶ kijiji-mcp (this folder, Vercel) ──HTTP──▶ Kijiji API (../nairobi-nest-backend, Render)
                                                               └─ OpenStreetMap / Wikipedia, 15-min search cache
@@ -45,16 +47,19 @@ Claude Code, over stdio:
 
 ```bash
 npm run build
-claude mcp add kijiji --env KIJIJI_API_URL=https://<your-api>.onrender.com -- node /path/to/mcp/dist/src/stdio.js
+claude mcp add --transport http kijiji https://kijiji-mcp.vercel.app/mcp
+# or run it locally over stdio:
+claude mcp add kijiji --env KIJIJI_API_URL=https://kijiji-backend.onrender.com -- node /path/to/mcp/dist/src/stdio.js
 ```
 
 ## Deploy to Vercel
 
-1. Import the repo in Vercel and set **Root Directory** to `mcp`.
-2. Add the environment variable `KIJIJI_API_URL` (the Render URL of the API).
-3. Deploy. The endpoint is `https://<project>.vercel.app/mcp` (Streamable HTTP, stateless: each request gets a fresh server).
+The Vercel project `kijiji-mcp` is linked to this repo with **Root Directory** `mcp`, so every push to `main` that touches `mcp/` redeploys it.
+`KIJIJI_API_URL` is set in the project's environment variables. `vercel.json` builds with `npm run typecheck`, serves `public/` at the root,
+and routes `/mcp` to the function in `api/mcp.ts` (Streamable HTTP, stateless: each request gets a fresh server).
+Preview deployments are behind Vercel Authentication; production is public.
 
 ## Connect to Claude
 
-In Claude, go to **Settings → Connectors → Add custom connector** and paste `https://<project>.vercel.app/mcp`.
+In Claude, go to **Settings → Connectors → Add custom connector** and paste `https://kijiji-mcp.vercel.app/mcp`.
 The server has no authentication: it only reads public place data.
