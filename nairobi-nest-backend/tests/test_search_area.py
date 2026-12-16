@@ -63,3 +63,15 @@ def test_distance_reason_is_a_distance_not_a_drive_time():
 def test_cafes_are_not_tagged_romantic_by_category_alone():
     moods, _ = infer_moods_companions("Bean There", "Bean There — listed on OpenStreetMap.", ["cafe"], load_taxonomy_config())
     assert moods == []
+
+
+def test_maps_link_follows_current_coordinates():
+    from app.models import Place, google_maps_link_for
+
+    # A link stored before a merge moved the place must not win over its coordinates.
+    place = Place(name="Java House", latitude=-1.2696135, longitude=36.8092479,
+                  google_maps_url="https://www.google.com/maps/search/?api=1&query=-1.2672686,36.8173001")
+    assert place.google_maps_link() == "https://www.google.com/maps/search/?api=1&query=-1.269613,36.809248"
+    # Tiny values near the equator stay plain decimals, not 1e-07.
+    assert google_maps_link_for(-1e-07, 36.5012756).endswith("query=-0.000000,36.501276")
+    assert google_maps_link_for(None, 36.8) is None

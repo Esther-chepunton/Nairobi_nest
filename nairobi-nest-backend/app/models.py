@@ -5,6 +5,14 @@ from flask_sqlalchemy import SQLAlchemy
 db = SQLAlchemy()
 
 
+def google_maps_link_for(lat, lon):
+    """Google Maps search URL that drops a pin at a point, or None without coordinates."""
+    if lat is None or lon is None:
+        return None
+    # Fixed decimals: str() writes tiny values like -1e-07, which Maps doesn't read as a point.
+    return f"https://www.google.com/maps/search/?api=1&query={float(lat):.6f},{float(lon):.6f}"
+
+
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     full_name = db.Column(db.String(100), nullable=False)
@@ -48,7 +56,7 @@ class Place(db.Model):
     rating = db.Column(db.Float, nullable=True)
     difficulty = db.Column(db.String(30))
     travel_time_from_nairobi = db.Column(db.String(50))
-    google_maps_url = db.Column(db.String(500))
+    google_maps_url = db.Column(db.String(500))  # unused; kept so existing databases still match
     social_refs = db.Column(db.JSON, default=list)
     confidence_score = db.Column(db.Float, default=0.5)
     is_published = db.Column(db.Boolean, default=True)
@@ -61,14 +69,13 @@ class Place(db.Model):
     media = db.relationship("PlaceMedia", backref="place", lazy=True)
 
     def google_maps_link(self):
-        if self.google_maps_url:
-            return self.google_maps_url
-        if self.latitude is not None and self.longitude is not None:
-            return (
-                f"https://www.google.com/maps/search/?api=1"
-                f"&query={self.latitude},{self.longitude}"
-            )
-        return None
+        """A Google Maps pin at this place's current coordinates.
+
+        Always derived, never read from the stored google_maps_url column: merging sources can
+        move a place's coordinates, and a stored link then points somewhere else (for a chain
+        like Java House, at a different branch).
+        """
+        return google_maps_link_for(self.latitude, self.longitude)
 
     @staticmethod
     def _as_list(value, split_words=False):

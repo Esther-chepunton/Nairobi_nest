@@ -107,8 +107,7 @@ def merge_place_data(
     place.field_provenance = provenance
     place.confidence_score = min(1.0, max(place.confidence_score or 0, score))
     place.last_updated = datetime.utcnow()
-    if incoming.get("google_maps_url"):
-        place.google_maps_url = incoming["google_maps_url"]
+    # No google_maps_url here: the link is built from the coordinates when the place is read.
     return place
 
 

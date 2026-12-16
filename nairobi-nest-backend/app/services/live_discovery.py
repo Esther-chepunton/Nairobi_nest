@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from flask import current_app
 
-from app.models import Favorite, Place, SearchCache, db
+from app.models import Favorite, Place, SearchCache, db, google_maps_link_for
 from app.services.place_identity import make_place_key, place_key_from_place, resolve_place_ref
 from config import Config
 from ingestion.registry import get_adapter, list_enabled_adapters
@@ -237,6 +237,7 @@ def draft_to_payload(draft) -> Dict[str, Any]:
         "location_name": draft.location_name,
         "latitude": draft.latitude,
         "longitude": draft.longitude,
+        "google_maps_url": google_maps_link_for(draft.latitude, draft.longitude),
         "price_min": draft.price_min or 0,
         "price_max": draft.price_max or 0,
         "duration_minutes": 90,

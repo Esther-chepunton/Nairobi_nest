@@ -193,11 +193,6 @@ def bootstrap_catalog():
             is_published=True,
             last_updated=datetime.utcnow(),
         )
-        if place.latitude and place.longitude:
-            place.google_maps_url = (
-                f"https://www.google.com/maps/search/?api=1"
-                f"&query={place.latitude},{place.longitude}"
-            )
         db.session.add(place)
         db.session.flush()
 
