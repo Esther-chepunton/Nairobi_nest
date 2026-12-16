@@ -85,6 +85,28 @@ def _place_haystack(place) -> str:
     return " ".join(str(p) for p in parts).lower()
 
 
+# A place outside the chosen interest keeps this share of its score, so it shows a partial
+# fit (about 60% at best) and sorts below every match.
+OFF_CATEGORY_FACTOR = 0.6
+# Category ids (src/lib/intentDefaults.js CATEGORIES) as nouns for match reasons.
+CATEGORY_NOUNS = {
+    "cafe": "café",
+    "cultural": "cultural spot",
+    "trail": "trail",
+    "viewpoint": "viewpoint",
+}
+
+
+def matches_category(place, category) -> bool:
+    """True when the place is of the requested category (its own category or a tag)."""
+    category = (category or "").strip().lower()
+    if not category:
+        return False
+    if (_get(place, "category") or "").lower() == category:
+        return True
+    return category in [str(t).lower() for t in _as_str_list(_get(place, "tags"))]
+
+
 def score_place(place, intent, user_preferences=None):
     """Score a place dict (or ORM-like object) 0–1 against user intent."""
     scores = []
@@ -125,6 +147,12 @@ def score_place(place, intent, user_preferences=None):
         reasons.append(_distance_label(dist, _origin_label(area, has_point)))
     elif travel:
         reasons.append(travel)
+
+    category = (intent.get("category") or "").lower()
+    category_match = matches_category(place, category)
+    if category and category_match:
+        scores.append(0.08)
+        reasons.append(f"{category.capitalize()} spot")
 
     price_min = _get(place, "price_min") or 0
     price_max = _get(place, "price_max") or 0
@@ -177,12 +205,6 @@ def score_place(place, intent, user_preferences=None):
     else:
         scores.append(0.04)
 
-    category = (intent.get("category") or "").lower()
-    place_cat = (_get(place, "category") or "").lower()
-    if category and place_cat and category == place_cat:
-        scores.append(0.08)
-        reasons.append(f"{category.capitalize()} spot")
-
     terms = _search_terms(intent)
     if terms:
         haystack = _place_haystack(place)
@@ -230,6 +252,11 @@ def score_place(place, intent, user_preferences=None):
         reasons = [r for r in reasons if "High-confidence" not in r][:2]
         reasons.append("Curated fallback")
 
+    if category and not category_match:
+        # Not what was asked for: only a fallback, so it must not claim a full fit.
+        reasons.insert(0, f"Not a {CATEGORY_NOUNS.get(category, category)}, nearby alternative")
+        return sum(scores) * OFF_CATEGORY_FACTOR, reasons[:3]
+
     if not reasons:
         reasons.append("Recommended for you")
     # Uncapped: capping at 1.0 made strong matches tie, so distance stopped deciding the order.
@@ -268,17 +295,26 @@ def _normalize_payload(place) -> dict:
 
 
 def recommend_places_from_dicts(payloads, intent, user_preferences=None, limit=12):
+    """Rank payloads for an intent. With a category, every match ranks above every
+    non-match; other places only fill the list when there are too few matches."""
+    category = intent.get("category")
     scored = []
     for raw in payloads:
         payload = _normalize_payload(raw)
         raw, reasons = score_place(payload, intent, user_preferences)
         if raw > 0:
             scored.append(
-                {"place": payload, "score": raw, "match_reasons": reasons[:3]}
+                {
+                    "place": payload,
+                    "score": raw,
+                    "match_reasons": reasons[:3],
+                    "_match": not category or matches_category(payload, category),
+                }
             )
-    scored.sort(key=lambda x: x["score"], reverse=True)
+    scored.sort(key=lambda x: (x["_match"], x["score"]), reverse=True)
     top = scored[:limit]
     for item in top:
+        del item["_match"]
         item["score"] = round(min(1.0, item["score"]), 2)
     return top
 

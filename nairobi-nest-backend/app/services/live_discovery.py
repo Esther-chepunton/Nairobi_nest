@@ -65,8 +65,11 @@ def catalog_payloads(intent: Dict[str, Any], limit: int = 100) -> List[Dict[str,
 
     The recommendation engine scores and ranks these, so we only pre-filter lightly and
     take the places nearest the search point (the visitor, a named area, or the CBD).
-    Candidates come in order: an exact name match for the whole query, then the requested
-    category, then anything nearby if that is still too few.
+    Candidates come in order: query matches of the requested category, the rest of that
+    category, other query matches, then anything nearby if that is still too few. The
+    category goes before plain query matches: the Explore form sends its location
+    ("Nairobi") as the query, which matches hundreds of places and would otherwise crowd
+    the chosen interest out of the capped candidate list.
     """
     base = Place.query.filter(
         Place.is_published.is_(True), Place.latitude.isnot(None), Place.longitude.isnot(None)
@@ -84,11 +87,17 @@ def catalog_payloads(intent: Dict[str, Any], limit: int = 100) -> List[Dict[str,
                 rows.append(r)
 
     q = (intent.get("q") or "").strip()
+    category = intent.get("category")
+    q_match = None
     if q:
         like = f"%{q}%"
-        add(base.filter(Place.name.ilike(like) | Place.location_name.ilike(like)))
-    if intent.get("category"):
-        add(base.filter(Place.category == intent["category"]))
+        q_match = Place.name.ilike(like) | Place.location_name.ilike(like)
+    if category:
+        if q_match is not None:
+            add(base.filter(q_match, Place.category == category))
+        add(base.filter(Place.category == category))
+    if q_match is not None:
+        add(base.filter(q_match))
     if len(rows) < 5:
         add(base)
     out = []
