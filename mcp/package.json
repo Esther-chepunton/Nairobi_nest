@@ -1,0 +1,30 @@
+{
+  "name": "kijiji-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Kijiji: lets Claude search places and experiences in Kenya through the Kijiji API.",
+  "main": "dist/src/stdio.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "tsx src/stdio.ts",
+    "dev:http": "tsx scripts/dev-http.ts",
+    "smoke": "tsx scripts/smoke.ts"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  },
+  "bin": {
+    "kijiji-mcp": "dist/src/stdio.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
