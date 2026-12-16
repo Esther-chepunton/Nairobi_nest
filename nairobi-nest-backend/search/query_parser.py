@@ -1,7 +1,21 @@
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from ingestion.config_loader import load_taxonomy_config
+
+
+def match_area(text: str, taxonomy: Dict[str, Any]) -> Optional[Tuple[str, Dict[str, Any]]]:
+    """Find a named Nairobi neighbourhood in the query, as a whole word or phrase.
+
+    The longest match wins, so "spring valley" beats a shorter name inside it.
+    """
+    best = None
+    for name, geo in (taxonomy.get("intent_areas") or {}).items():
+        for label in [name, *(geo.get("aliases") or [])]:
+            if re.search(rf"(?<![a-z']){re.escape(label.lower())}(?![a-z'])", text):
+                if best is None or len(label) > best[0]:
+                    best = (len(label), name, geo)
+    return (best[1], best[2]) if best else None
 
 
 def parse_query(q: str, intent: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -21,10 +35,22 @@ def parse_query(q: str, intent: Optional[Dict[str, Any]] = None) -> Dict[str, An
         "keywords": [],
     }
 
-    if "near nairobi" in text or "near nairobi" in text or "nairobi" in text:
+    area = match_area(text, taxonomy)
+    if area:
+        # A named neighbourhood is where they want to go, so it replaces the visitor's location
+        # as the search point (search routes apply this over any point the caller sent).
+        name, geo = area
+        parsed["area"] = name
+        parsed["latitude"] = geo["latitude"]
+        parsed["longitude"] = geo["longitude"]
+        parsed["radius_km"] = geo.get("radius_km", 3)
+    elif "nairobi" in text:
         geo = (taxonomy.get("intent_geo") or {}).get("nairobi", {})
-        parsed["latitude"] = parsed["latitude"] or geo.get("latitude")
-        parsed["longitude"] = parsed["longitude"] or geo.get("longitude")
+        if parsed["latitude"] is None or parsed["longitude"] is None:
+            # City-wide: the CBD is a reference point, not the visitor's location.
+            parsed["latitude"] = geo.get("latitude")
+            parsed["longitude"] = geo.get("longitude")
+            parsed["city_wide"] = True
         parsed["radius_km"] = geo.get("radius_km", 50)
 
     for cat, cfg in (taxonomy.get("categories") or {}).items():

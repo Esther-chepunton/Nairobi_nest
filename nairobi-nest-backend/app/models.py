@@ -44,7 +44,8 @@ class Place(db.Model):
     action_url = db.Column(db.String(500))
     is_hidden_gem = db.Column(db.Boolean, default=False)
     is_trending = db.Column(db.Boolean, default=False)
-    rating = db.Column(db.Float, default=4.5)
+    # Only curated places have a rating; OpenStreetMap and Wikipedia don't provide one.
+    rating = db.Column(db.Float, nullable=True)
     difficulty = db.Column(db.String(30))
     travel_time_from_nairobi = db.Column(db.String(50))
     google_maps_url = db.Column(db.String(500))

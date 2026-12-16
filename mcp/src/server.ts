@@ -43,8 +43,10 @@ export function createServer(): McpServer {
       title: "Search places in Kenya",
       description:
         "Find places and experiences in Kenya (mostly Nairobi) from a natural-language request, e.g. 'quiet cafés in Westlands' " +
-        "or 'a hike for a family on Saturday'. The query is parsed for category, area and mood; the optional fields override it. " +
-        "Returns ranked places with the reasons each matched.",
+        "or 'a hike for a family on Saturday'. The query is parsed for category, Nairobi neighbourhood (Westlands, Kilimani, " +
+        "Karen, CBD and others) and mood; the optional fields override category and mood. A neighbourhood named in the query " +
+        "sets the search point. Returns ranked places with the reasons each matched, including straight-line distance. " +
+        "Fields a place has no data for (price, rating, mood) are left out rather than guessed.",
       inputSchema: {
         query: z.string().min(1).describe("What the person is looking for, in their own words."),
         category: z
@@ -61,7 +63,10 @@ export function createServer(): McpServer {
         near: z
           .object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) })
           .optional()
-          .describe("Rank by distance from this point. Defaults to central Nairobi."),
+          .describe(
+            "Rank by distance from this point, e.g. the person's location. Defaults to central Nairobi. " +
+              "A neighbourhood named in the query takes precedence.",
+          ),
         limit: z.number().int().min(1).max(20).default(8).describe("How many places to return."),
       },
       annotations: { title: "Search places", ...READ_ONLY },

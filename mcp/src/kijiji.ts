@@ -80,8 +80,8 @@ export interface Guide {
 
 // Trim payloads to what a model needs, so results stay small.
 function priceLabel(p: Place): string | undefined {
-  if (p.price_min == null && p.price_max == null) return undefined;
-  if (!p.price_min && !p.price_max) return "Free";
+  // 0-0 is how the catalog stores "no price data" (most OpenStreetMap places), not "free".
+  if (!p.price_min && !p.price_max) return undefined;
   if (p.price_min === p.price_max || p.price_max == null) return `KES ${p.price_min}`;
   return `KES ${p.price_min ?? 0}-${p.price_max}`;
 }

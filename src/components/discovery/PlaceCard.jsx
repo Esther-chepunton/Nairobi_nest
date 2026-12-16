@@ -52,9 +52,13 @@ export default function PlaceCard({
         <h3 className="font-serif text-lg font-semibold text-kijiji-text truncate">{place.name}</h3>
         <p className="text-sm text-muted truncate">{place.location_name}</p>
         <div className="flex items-center justify-between mt-2">
-          <span className="flex items-center gap-1 text-sm text-kijiji-accent">
-            <FaStar className="text-xs" /> {place.rating}
-          </span>
+          {place.rating != null ? (
+            <span className="flex items-center gap-1 text-sm text-kijiji-accent">
+              <FaStar className="text-xs" /> {place.rating}
+            </span>
+          ) : (
+            <span />
+          )}
           <span className="text-sm text-muted">{price}</span>
         </div>
         {showMatch && matchReasons?.length > 0 && (

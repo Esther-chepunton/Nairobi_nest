@@ -19,6 +19,9 @@ def search_places():
     parsed = parse_query(q, intent)
     # Parsed hints (category, location, keywords) feed ranking; explicit fields win.
     intent = {**{k: v for k, v in parsed.items() if v}, **{k: v for k, v in intent.items() if v not in (None, "")}}
+    if parsed.get("area"):
+        # "cafés in Westlands": search around Westlands, not wherever the visitor is.
+        intent.update(latitude=parsed["latitude"], longitude=parsed["longitude"], radius_km=parsed["radius_km"])
 
     user_prefs = None
     try:

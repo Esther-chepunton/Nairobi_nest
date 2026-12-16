@@ -32,7 +32,8 @@ categories:
 mood_keywords:
   peaceful: ["quiet", "serene", "nature", "forest", "garden"]
   adventurous: ["hike", "trek", "climb", "safari", "adventure"]
-  romantic: ["sunset", "cafe", "couple", "scenic", "wine"]
+  # Not "cafe": it is a category, so it tagged every café as romantic.
+  romantic: ["romantic", "sunset", "couple", "scenic", "wine"]
   family: ["family", "kids", "playground", "zoo", "park"]
   local-culture: ["market", "museum", "cultural", "heritage"]
   photographer: ["viewpoint", "sunrise", "sunset", "scenic", "photography"]
@@ -48,3 +49,27 @@ intent_geo:
     latitude: -1.286389
     longitude: 36.817223
     radius_km: 50
+
+# Nairobi neighbourhoods a query can name ("cafés in Westlands"). Approximate centres;
+# radius_km sets how quickly ranking falls off with distance from that centre.
+# Matched as whole words; "aliases" are other spellings people use.
+intent_areas:
+  cbd: {latitude: -1.2841, longitude: 36.8233, radius_km: 2, aliases: ["city centre", "city center", "downtown", "town"]}
+  westlands: {latitude: -1.2676, longitude: 36.8108, radius_km: 2.5}
+  parklands: {latitude: -1.2614, longitude: 36.8186, radius_km: 2.5}
+  spring valley: {latitude: -1.2578, longitude: 36.7900, radius_km: 2.5}
+  riverside: {latitude: -1.2715, longitude: 36.7960, radius_km: 2}
+  kileleshwa: {latitude: -1.2805, longitude: 36.7807, radius_km: 2.5}
+  kilimani: {latitude: -1.2902, longitude: 36.7848, radius_km: 2.5, aliases: ["yaya", "yaya centre"]}
+  lavington: {latitude: -1.2787, longitude: 36.7671, radius_km: 2.5}
+  hurlingham: {latitude: -1.2963, longitude: 36.7966, radius_km: 2}
+  upper hill: {latitude: -1.2989, longitude: 36.8135, radius_km: 2, aliases: ["upperhill"]}
+  muthaiga: {latitude: -1.2507, longitude: 36.8346, radius_km: 3}
+  gigiri: {latitude: -1.2312, longitude: 36.8075, radius_km: 3}
+  runda: {latitude: -1.2178, longitude: 36.8137, radius_km: 3}
+  karen: {latitude: -1.3197, longitude: 36.7076, radius_km: 4}
+  langata: {latitude: -1.3627, longitude: 36.7514, radius_km: 4, aliases: ["lang'ata"]}
+  south c: {latitude: -1.3191, longitude: 36.8286, radius_km: 2}
+  south b: {latitude: -1.3097, longitude: 36.8392, radius_km: 2}
+  eastleigh: {latitude: -1.2731, longitude: 36.8509, radius_km: 2.5}
+  kasarani: {latitude: -1.2207, longitude: 36.8971, radius_km: 4}

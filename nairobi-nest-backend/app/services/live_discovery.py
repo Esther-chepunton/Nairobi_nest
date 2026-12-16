@@ -47,39 +47,50 @@ def live_discovery_enabled() -> bool:
         return False
 
 
-def _nairobi_proximity():
-    """SQL sort key: squared degrees from the Nairobi CBD (works on SQLite and Postgres).
+def _proximity(lat0: float, lon0: float):
+    """SQL sort key: squared degrees from a point (works on SQLite and Postgres).
 
     Candidate lists are capped, so pick the nearest places first; the ranking engine then
-    weighs region tier, distance and intent.
+    weighs region tier, distance and intent. Near the equator degrees are close to square.
     """
-    lat0, lon0 = NAIROBI["latitude"], NAIROBI["longitude"]
     return (Place.latitude - lat0) * (Place.latitude - lat0) + (Place.longitude - lon0) * (Place.longitude - lon0)
+
+
+def _nairobi_proximity():
+    return _proximity(NAIROBI["latitude"], NAIROBI["longitude"])
 
 
 def catalog_payloads(intent: Dict[str, Any], limit: int = 100) -> List[Dict[str, Any]]:
     """DB-first candidates: published places from the catalog (kept fresh by scheduled ingestion).
 
-    The recommendation engine scores and ranks these, so we only pre-filter lightly
-    (category / text) and fall back to the whole catalog if the filter is too narrow.
+    The recommendation engine scores and ranks these, so we only pre-filter lightly and
+    take the places nearest the search point (the visitor, a named area, or the CBD).
+    Candidates come in order: an exact name match for the whole query, then the requested
+    category, then anything nearby if that is still too few.
     """
     base = Place.query.filter(
         Place.is_published.is_(True), Place.latitude.isnot(None), Place.longitude.isnot(None)
     )
-    filtered = base
-    if intent.get("category"):
-        filtered = filtered.filter(Place.category == intent["category"])
+    lat0, lon0 = location_or_nairobi(intent.get("latitude"), intent.get("longitude"))
+    order = (_proximity(lat0, lon0), Place.confidence_score.desc(), Place.id.asc())
+
+    rows: list = []
+    seen: set = set()
+
+    def add(query) -> None:
+        for r in query.order_by(*order).limit(CATALOG_CANDIDATE_LIMIT).all():
+            if r.id not in seen:
+                seen.add(r.id)
+                rows.append(r)
+
     q = (intent.get("q") or "").strip()
     if q:
         like = f"%{q}%"
-        filtered = filtered.filter(
-            Place.name.ilike(like) | Place.description.ilike(like) | Place.location_name.ilike(like)
-        )
-    order = (_nairobi_proximity(), Place.confidence_score.desc(), Place.id.asc())
-    rows = filtered.order_by(*order).limit(CATALOG_CANDIDATE_LIMIT).all() if filtered is not base else []
+        add(base.filter(Place.name.ilike(like) | Place.location_name.ilike(like)))
+    if intent.get("category"):
+        add(base.filter(Place.category == intent["category"]))
     if len(rows) < 5:
-        seen = {r.id for r in rows}
-        rows += [r for r in base.order_by(*order).limit(CATALOG_CANDIDATE_LIMIT).all() if r.id not in seen]
+        add(base)
     out = []
     for p in rows:
         if not in_kenya(p.latitude, p.longitude):
@@ -230,7 +241,7 @@ def draft_to_payload(draft) -> Dict[str, Any]:
         "price_max": draft.price_max or 0,
         "duration_minutes": 90,
         "tags": draft.tags or [],
-        "moods": draft.moods or ["peaceful"],
+        "moods": draft.moods or [],
         "companions": draft.companions or ["solo", "friends"],
         "images": images,
         "image": images[0] if images else None,
@@ -249,7 +260,7 @@ def draft_to_payload(draft) -> Dict[str, Any]:
         ],
         "is_hidden_gem": False,
         "is_trending": False,
-        "rating": 4.5,
+        "rating": None,  # OSM and Wikipedia carry no ratings
         "cached_at": datetime.utcnow().isoformat(),
     }
 

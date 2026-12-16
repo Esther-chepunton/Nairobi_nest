@@ -75,8 +75,7 @@ def infer_moods_companions(
     for comp, keywords in (taxonomy.get("companion_keywords") or {}).items():
         if any(kw in text for kw in keywords):
             companions.append(comp)
-    if not moods:
-        moods = ["peaceful"]
+    # No mood keyword means the mood is unknown: leave it empty rather than claim "peaceful".
     if not companions:
         companions = ["solo", "friends"]
     return moods[:3], companions[:3]

@@ -22,6 +22,20 @@ def _distance_km(lat1, lon1, lat2, lon2):
     return distance_km(lat1, lon1, lat2, lon2)
 
 
+def _origin_label(area, has_point) -> str:
+    if area:
+        return "the CBD" if area == "cbd" else str(area).title()
+    return "you" if has_point else "the CBD"
+
+
+def _distance_label(km: float, origin: str) -> str:
+    """Straight-line distance, stated as distance: no guess at walking or driving time."""
+    where = f"from {origin}"
+    if km < 1:
+        return f"{max(50, int(round(km * 1000, -1)))} m {where}"
+    return f"{km:.1f} km {where}"
+
+
 def _get(place, key, default=None):
     if isinstance(place, dict):
         return place.get(key, default)
@@ -91,11 +105,24 @@ def score_place(place, intent, user_preferences=None):
         reasons.append(region["label"])
 
     dist = _distance_km(user_lat, user_lon, lat, lon)
-    dist_score = max(0, 1 - dist / 80)
-    scores.append(dist_score * 0.22)
+    # How fast the distance score falls off. A named area ("cafés in Westlands") or the
+    # visitor's own point is local, so a couple of km matters; otherwise rank across the region.
+    area = intent.get("area")
+    has_point = (
+        intent.get("latitude") is not None
+        and intent.get("longitude") is not None
+        and not intent.get("city_wide")
+    )
+    if area:
+        scale_km, weight = 2 * float(intent.get("radius_km") or 3), 0.35
+    elif has_point:
+        scale_km, weight = 15.0, 0.3
+    else:
+        scale_km, weight = 80.0, 0.22
+    scores.append(max(0, 1 - dist / scale_km) * weight)
     travel = _get(place, "travel_time_from_nairobi")
     if dist < 15:
-        reasons.append(f"{int(dist * 3)} min away")
+        reasons.append(_distance_label(dist, _origin_label(area, has_point)))
     elif travel:
         reasons.append(travel)
 
@@ -203,10 +230,11 @@ def score_place(place, intent, user_preferences=None):
         reasons = [r for r in reasons if "High-confidence" not in r][:2]
         reasons.append("Curated fallback")
 
-    total = min(1.0, sum(scores))
     if not reasons:
         reasons.append("Recommended for you")
-    return round(total, 2), reasons[:3]
+    # Uncapped: capping at 1.0 made strong matches tie, so distance stopped deciding the order.
+    # recommend_places_from_dicts ranks on this and reports min(1, total).
+    return sum(scores), reasons[:3]
 
 
 def _normalize_payload(place) -> dict:
@@ -243,13 +271,16 @@ def recommend_places_from_dicts(payloads, intent, user_preferences=None, limit=1
     scored = []
     for raw in payloads:
         payload = _normalize_payload(raw)
-        score, reasons = score_place(payload, intent, user_preferences)
-        if score > 0:
+        raw, reasons = score_place(payload, intent, user_preferences)
+        if raw > 0:
             scored.append(
-                {"place": payload, "score": score, "match_reasons": reasons[:3]}
+                {"place": payload, "score": raw, "match_reasons": reasons[:3]}
             )
     scored.sort(key=lambda x: x["score"], reverse=True)
-    return scored[:limit]
+    top = scored[:limit]
+    for item in top:
+        item["score"] = round(min(1.0, item["score"]), 2)
+    return top
 
 
 def recommend_from_intent(intent, user_preferences=None, limit=12):

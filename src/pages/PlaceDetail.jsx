@@ -67,11 +67,13 @@ export default function PlaceDetail() {
             <ScrollReveal>
               <h1 className="font-serif text-3xl md:text-4xl text-kijiji-text">{place.name}</h1>
               <p className="text-muted mt-1">{place.location_name}</p>
-              <div className="flex items-center gap-2 mt-2 text-sm">
-                <FaStar className="text-kijiji-accent" />
-                <span className="text-kijiji-text">{place.rating}</span>
-                <span className="text-muted">· {placeCopy.highlyRated}</span>
-              </div>
+              {place.rating != null && (
+                <div className="flex items-center gap-2 mt-2 text-sm">
+                  <FaStar className="text-kijiji-accent" />
+                  <span className="text-kijiji-text">{place.rating}</span>
+                  {place.rating >= 4.5 && <span className="text-muted">· {placeCopy.highlyRated}</span>}
+                </div>
+              )}
 
               <div className="flex flex-wrap gap-2 mt-4">
                 {place.tags?.map((tag) => (
