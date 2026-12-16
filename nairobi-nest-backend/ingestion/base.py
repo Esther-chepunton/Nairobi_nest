@@ -42,6 +42,8 @@ class NormalizedPlaceDraft:
     source_url: str = ""
     raw_confidence: float = 0.5
     images: List[str] = field(default_factory=list)
+    # image URL -> credit (page_url, author, license, source, kind); see ingestion/photos.py
+    image_credits: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     moods: List[str] = field(default_factory=list)
     companions: List[str] = field(default_factory=list)
     fetched_at: datetime = field(default_factory=datetime.utcnow)

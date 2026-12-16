@@ -13,6 +13,20 @@ def google_maps_link_for(lat, lon):
     return f"https://www.google.com/maps/search/?api=1&query={float(lat):.6f},{float(lon):.6f}"
 
 
+def image_credit_payload(credit):
+    """API shape of a photo credit: the stored fields plus a ready-made line to display."""
+    from ingestion.photos import credit_line
+
+    return {
+        "author": credit.get("author"),
+        "license": credit.get("license"),
+        "source": credit.get("source"),
+        "url": credit.get("page_url"),
+        "kind": credit.get("kind") or "place",  # place | brand | area
+        "text": credit_line(credit),
+    }
+
+
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     full_name = db.Column(db.String(100), nullable=False)
@@ -57,6 +71,9 @@ class Place(db.Model):
     difficulty = db.Column(db.String(30))
     travel_time_from_nairobi = db.Column(db.String(50))
     google_maps_url = db.Column(db.String(500))  # unused; kept so existing databases still match
+    # image URL -> {page_url, author, license, source, kind}; see ingestion/photos.py
+    # and app/services/bootstrap.py (curated places)
+    image_credits = db.Column(db.JSON, default=dict)
     social_refs = db.Column(db.JSON, default=list)
     confidence_score = db.Column(db.Float, default=0.5)
     is_published = db.Column(db.Boolean, default=True)
@@ -135,6 +152,9 @@ class Place(db.Model):
         }
         if images:
             data["image"] = images[0]
+            credit = (self.image_credits or {}).get(images[0])
+            if credit:
+                data["image_credit"] = image_credit_payload(credit)
         if include_sources:
             data["sources"] = [s.to_dict() for s in self.sources]
         if include_media:

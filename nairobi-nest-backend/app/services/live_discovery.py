@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from flask import current_app
 
-from app.models import Favorite, Place, SearchCache, db, google_maps_link_for
+from app.models import Favorite, Place, SearchCache, db, google_maps_link_for, image_credit_payload
 from app.services.place_identity import make_place_key, place_key_from_place, resolve_place_ref
 from config import Config
 from ingestion.registry import get_adapter, list_enabled_adapters
@@ -246,6 +246,11 @@ def draft_to_payload(draft) -> Dict[str, Any]:
         "companions": draft.companions or ["solo", "friends"],
         "images": images,
         "image": images[0] if images else None,
+        **(
+            {"image_credit": image_credit_payload(draft.image_credits[images[0]])}
+            if images and (draft.image_credits or {}).get(images[0])
+            else {}
+        ),
         "confidence_score": draft.raw_confidence,
         "source_name": draft.source_name,
         "source_id": draft.source_id,

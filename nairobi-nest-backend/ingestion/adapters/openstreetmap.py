@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Optional
 from ingestion.base import NormalizedPlaceDraft, RawRecord, SourceAdapter
 from ingestion.http_client import HttpClient
 from ingestion.config_loader import load_taxonomy_config
+from ingestion.photos import photo_fields, photo_for_tags
 from pipeline.geo import display_location
 from pipeline.normalizer import infer_category, infer_moods_companions, is_discoverable, slugify_name
 
@@ -147,11 +148,7 @@ class OpenStreetMapAdapter(SourceAdapter):
         tag_list = [t for t in [category] + list(tags.values())[:5] if isinstance(t, str)][:8]
         moods, companions = infer_moods_companions(name, desc, tag_list, self.taxonomy)
         website = tags.get("website") or tags.get("contact:website") or ""
-        images = []
-        if tags.get("image"):
-            images.append(tags["image"])
-        if tags.get("wikimedia_commons"):
-            images.append(f"https://commons.wikimedia.org/wiki/Special:FilePath/{tags['wikimedia_commons']}")
+        images, credits = photo_fields(photo_for_tags(tags))
         return NormalizedPlaceDraft(
             name=name.strip(),
             category=category,
@@ -166,6 +163,7 @@ class OpenStreetMapAdapter(SourceAdapter):
             source_url=raw.source_url,
             raw_confidence=self.reliability_weight,
             images=images,
+            image_credits=credits,
             moods=moods,
             companions=companions,
             fetched_at=raw.fetched_at,

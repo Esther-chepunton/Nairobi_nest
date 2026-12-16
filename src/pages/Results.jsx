@@ -75,6 +75,22 @@ export default function Results() {
   });
   const lastIntentKey = useRef("");
   const requestId = useRef(0);
+  // The search in flight. It is cancelled only when a different search replaces it or the
+  // page closes: an effect re-run for the same search (location arriving) must not cancel
+  // it, because the same-search check below won't send it again.
+  const inFlight = useRef(null);
+
+  useEffect(
+    () => () => {
+      inFlight.current?.controller.abort();
+      window.clearTimeout(inFlight.current?.slowTimer);
+      inFlight.current = null;
+      // React's development mode closes and reopens the page once on load: forget the
+      // cancelled search so the reopened page sends it again.
+      lastIntentKey.current = "";
+    },
+    [],
+  );
   // Device location only matters when the navigation state didn't carry coordinates.
   const geoLatitude = state?.latitude == null ? location.latitude : null;
   const geoLongitude = state?.longitude == null ? location.longitude : null;
@@ -112,8 +128,11 @@ export default function Results() {
     lastIntentKey.current = key;
 
     const currentRequest = ++requestId.current;
+    inFlight.current?.controller.abort();
+    window.clearTimeout(inFlight.current?.slowTimer);
     const controller = new AbortController();
     const slowTimer = window.setTimeout(() => setSlowLoading(true), 3000);
+    inFlight.current = { controller, slowTimer };
 
     setLoadingState(true);
     setSlowLoading(false);
@@ -139,11 +158,6 @@ export default function Results() {
         setSlowLoading(false);
         setLoadingState(false);
       });
-
-    return () => {
-      controller.abort();
-      window.clearTimeout(slowTimer);
-    };
   }, [
     state,
     filters.mood,

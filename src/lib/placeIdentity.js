@@ -1,16 +1,12 @@
 /** Stable place identity helpers (source_name:source_id). */
 
-import { KENYA_IMAGES } from "./kenyaImages";
-
-export const PLACE_IMAGE_FALLBACK = KENYA_IMAGES.nairobiNationalPark;
-
 function isValidImageUrl(url) {
   return typeof url === "string" && url.trim().length > 0 && /^https?:\/\//i.test(url.trim());
 }
 
-/** First usable image URL for cards/heroes, with a Nairobi fallback. */
-export function getPlaceImage(place) {
-  if (!place) return PLACE_IMAGE_FALLBACK;
+/** First usable image URL for the place, or null when it has no photo. */
+export function getPlacePhoto(place) {
+  if (!place) return null;
   const candidates = [
     place.image,
     ...(Array.isArray(place.images) ? place.images : []),
@@ -19,7 +15,23 @@ export function getPlaceImage(place) {
   for (const url of candidates) {
     if (isValidImageUrl(url)) return url.trim();
   }
-  return PLACE_IMAGE_FALLBACK;
+  return null;
+}
+
+/**
+ * Price label, or null when the catalog has no price for the place: 0-0 means unknown
+ * (most OpenStreetMap places), while 0-N means free to enter.
+ * range: "KSh 500–1500" instead of "From KSh 500".
+ */
+export function getPriceLabel(place, copy, { range = false } = {}) {
+  if (!place) return null;
+  const { price_min: min, price_max: max } = place;
+  if (min) {
+    if (!range) return copy.priceFrom(min);
+    return `KSh ${min.toLocaleString()}${max > min ? `–${max.toLocaleString()}` : ""}`;
+  }
+  if (max) return copy.priceFree;
+  return null;
 }
 
 export function getPlaceKey(place) {

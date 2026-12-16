@@ -93,6 +93,10 @@ def merge_place_data(
         existing_images = place.images or []
         merged_images = list(dict.fromkeys(existing_images + incoming["images"]))[:10]
         place.images = merged_images
+        credits = dict(place.image_credits or {})
+        for url, credit in (incoming.get("image_credits") or {}).items():
+            credits.setdefault(url, credit)
+        place.image_credits = {u: c for u, c in credits.items() if u in merged_images}
 
     if incoming.get("opening_hours"):
         hours = dict(place.opening_hours or {})

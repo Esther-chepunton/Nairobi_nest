@@ -131,6 +131,22 @@ def _credit_text(credit):
     return text[:300]
 
 
+def _seed_image_credits(seed_row):
+    """Seed credits -> Place.image_credits (the shape ingestion/photos.py uses)."""
+    return {
+        c["url"]: {
+            "page_url": c.get("source_url"),
+            "author": c.get("author"),
+            "license": c.get("license"),
+            "source": "Wikimedia Commons",
+            # A representative photo shows the area, not this place.
+            "kind": "area" if c.get("representative") else "place",
+        }
+        for c in seed_row.get("image_credits") or []
+        if c.get("url")
+    }
+
+
 def _add_seed_media(place, seed_row):
     credits = {c["url"]: c for c in seed_row.get("image_credits") or []}
     for idx, url in enumerate(seed_row.get("images") or []):
@@ -157,6 +173,7 @@ def _sync_seed_photos(seed_rows):
         if not place or list(place.images or []) == list(row.get("images") or []):
             continue
         place.images = row.get("images") or []
+        place.image_credits = _seed_image_credits(row)
         PlaceMedia.query.filter(
             PlaceMedia.place_id == place.id,
             PlaceMedia.source_name.in_(["manual_bootstrap", "wikimedia_commons"]),
@@ -189,6 +206,7 @@ def bootstrap_catalog():
     for p in places_data:
         place = Place(
             **{k: v for k, v in p.items() if k not in SEED_ONLY_KEYS},
+            image_credits=_seed_image_credits(p),
             confidence_score=0.95,
             is_published=True,
             last_updated=datetime.utcnow(),

@@ -1,13 +1,12 @@
 import { FaCheck } from "react-icons/fa";
 import { placeDetail as copy } from "../../lib/copy";
+import { getPriceLabel } from "../../lib/placeIdentity";
 
 export default function PlaceStory({ place }) {
   const beforeYouGo = [
     place.travel_time_from_nairobi,
     place.difficulty,
-    place.price_min
-      ? `KSh ${place.price_min}${place.price_max > place.price_min ? `–${place.price_max}` : ""}`
-      : copy.quickInfo.free,
+    getPriceLabel(place, { priceFree: copy.quickInfo.free }, { range: true }),
   ].filter(Boolean);
 
   return (

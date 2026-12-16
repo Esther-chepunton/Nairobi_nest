@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { FaHeart, FaRegHeart, FaStar } from "react-icons/fa";
 import { results as resultsCopy } from "../../lib/copy";
-import { getPlaceImage, getPlaceKey, placePath } from "../../lib/placeIdentity";
+import { getPlaceKey, getPriceLabel, placePath } from "../../lib/placeIdentity";
+import PlaceImage from "../place/PlaceImage";
 
 export default function PlaceCard({
   place,
@@ -12,10 +13,7 @@ export default function PlaceCard({
   compact = false,
   showMatch = false,
 }) {
-  const image = getPlaceImage(place);
-  const price = place.price_min
-    ? resultsCopy.priceFrom(place.price_min)
-    : resultsCopy.priceFree;
+  const price = getPriceLabel(place, resultsCopy);
   const placeKey = getPlaceKey(place);
 
   return (
@@ -24,10 +22,9 @@ export default function PlaceCard({
       className={`group block shrink-0 card-hover-lift ${compact ? "w-56" : "w-72"} rounded-2xl overflow-hidden glass-card`}
     >
       <div className="relative aspect-[4/3] overflow-hidden">
-        <img
-          src={image}
-          alt={place.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        <PlaceImage
+          place={place}
+          className="w-full h-full group-hover:scale-105 transition-transform duration-500"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-kijiji-deep/80 to-transparent" />
         {onSave && (
@@ -59,7 +56,7 @@ export default function PlaceCard({
           ) : (
             <span />
           )}
-          <span className="text-sm text-muted">{price}</span>
+          {price && <span className="text-sm text-muted">{price}</span>}
         </div>
         {showMatch && matchReasons?.length > 0 && (
           <p className="text-xs text-muted mt-2 truncate">{matchReasons.join(" · ")}</p>

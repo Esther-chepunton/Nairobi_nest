@@ -103,6 +103,7 @@ def normalize_draft(draft) -> dict:
         "moods": draft.moods,
         "companions": draft.companions,
         "images": draft.images[:10],
+        "image_credits": {u: c for u, c in (draft.image_credits or {}).items() if u in draft.images[:10]},
         "action_url": draft.external_website or None,
         "source_name": draft.source_name,
         "source_id": draft.source_id,

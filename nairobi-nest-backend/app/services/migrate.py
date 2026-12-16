@@ -11,6 +11,12 @@ PLACE_NEW_COLUMNS = {
     "field_provenance": "JSON",
     "last_updated": "DATETIME",
     "embedding_updated_at": "DATETIME",
+    "image_credits": "JSON",
+}
+
+# Place columns added since Postgres deployments started (SQLite gets all of PLACE_NEW_COLUMNS).
+PLACE_POSTGRES_NEW_COLUMNS = {
+    "image_credits": "JSON",
 }
 
 USER_NEW_COLUMNS = {
@@ -224,6 +230,7 @@ def _ensure_postgres_snapshot_columns(app):
                 ("itinerary_item", ITINERARY_ITEM_NEW_COLUMNS),
                 ("search_cache", SEARCH_CACHE_NEW_COLUMNS),
                 ("guide_booking", GUIDE_BOOKING_NEW_COLUMNS),
+                ("place", PLACE_POSTGRES_NEW_COLUMNS),
             ):
                 if table not in inspector.get_table_names():
                     continue

@@ -10,6 +10,7 @@ from app.models import (
     SourceRecordRaw,
     db,
 )
+from ingestion.photos import credit_line
 from pipeline.deduplicator import find_duplicate_candidate
 from pipeline.merger import compute_confidence, default_refresh_after, merge_place_data
 from pipeline.normalizer import normalize_draft
@@ -70,6 +71,7 @@ def load_normalized_draft(draft, raw_record: Optional[SourceRecordRaw] = None) -
             moods=data["moods"],
             companions=data["companions"],
             images=data["images"],
+            image_credits=data.get("image_credits") or {},
             action_url=data.get("action_url"),
             confidence_score=reliability,
             is_published=reliability >= 0.4,
@@ -97,15 +99,19 @@ def load_normalized_draft(draft, raw_record: Optional[SourceRecordRaw] = None) -
         source.fetched_at = data["fetched_at"]
         source.reliability_score = max(source.reliability_score, reliability)
 
+    credits = data.get("image_credits") or {}
     for idx, url in enumerate(data.get("images") or []):
         existing_media = PlaceMedia.query.filter_by(place_id=place.id, url=url).first()
         if not existing_media:
+            credit = credits.get(url) or {}
             db.session.add(
                 PlaceMedia(
                     place_id=place.id,
                     url=url,
                     media_type="image",
-                    source_name=data["source_name"],
+                    source_name=credit.get("source") or data["source_name"],
+                    license=(credit.get("license") or "")[:100] or None,
+                    attribution_text=credit_line(credit)[:300] or None,
                     is_primary=(idx == 0 and not place.images),
                     fetched_at=datetime.utcnow(),
                 )

@@ -3,6 +3,7 @@ from typing import Any, Dict, List, Optional
 from ingestion.base import NormalizedPlaceDraft, RawRecord, SourceAdapter
 from ingestion.http_client import HttpClient
 from ingestion.config_loader import load_taxonomy_config
+from ingestion.photos import photo_fields, photo_for_key
 from pipeline.geo import display_location
 from pipeline.normalizer import infer_category, infer_moods_companions, is_discoverable
 
@@ -101,7 +102,12 @@ class WikipediaAdapter(SourceAdapter):
         lon = coords.get("lon")
         extract = page.get("extract") or ""
         thumb = (page.get("thumbnail") or {}).get("source")
-        images = [thumb] if thumb else []
+        # The recorded lead image carries its author and licence; else the bare API thumbnail.
+        images, credits = photo_fields(photo_for_key(f"wikipedia:en:{title}"))
+        if not images and thumb:
+            images = [thumb]
+            credits = {thumb: {"page_url": page.get("fullurl"), "author": None, "license": None,
+                               "source": "Wikipedia", "kind": "place"}}
         tags = ["wikipedia", "culture"]
         category = infer_category({}, title, extract, self.taxonomy)
         moods, companions = infer_moods_companions(title, extract, tags, self.taxonomy)
@@ -118,6 +124,7 @@ class WikipediaAdapter(SourceAdapter):
             source_url=raw.source_url,
             raw_confidence=self.reliability_weight,
             images=images,
+            image_credits=credits,
             moods=moods,
             companions=companions,
             fetched_at=raw.fetched_at,

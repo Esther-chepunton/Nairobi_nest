@@ -97,6 +97,7 @@ export const results = {
   matchBadge: (score) => `${score}% fit`,
   priceFree: "Free",
   priceFrom: (amount) => `From KSh ${amount.toLocaleString()}`,
+  noPhoto: "No photo yet",
 };
 
 export const placeDetail = {

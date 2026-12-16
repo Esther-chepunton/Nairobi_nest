@@ -57,6 +57,7 @@ export interface Place {
   travel_time_from_nairobi?: string | null;
   google_maps_url?: string | null;
   image?: string;
+  image_credit?: { text?: string; url?: string; kind?: string };
   sources?: { source_name?: string; source_url?: string; attribution_text?: string }[];
   nearby?: Place[];
 }
@@ -117,6 +118,9 @@ export function detailedPlace(p: Place) {
     opening_hours: p.opening_hours && Object.keys(p.opening_hours).length ? p.opening_hours : undefined,
     coordinates: p.latitude != null && p.longitude != null ? { lat: p.latitude, lon: p.longitude } : undefined,
     image: p.image,
+    // e.g. "Photo: Ninaras, CC BY 4.0, via Wikimedia Commons", or "Logo: ..." for a chain
+    image_credit: p.image_credit?.text,
+    image_source: p.image_credit?.url,
     sources: p.sources?.map((s) => dropEmpty({ name: s.source_name, url: s.source_url, attribution: s.attribution_text })),
     nearby: p.nearby?.map((n) => dropEmpty({ ref: n.place_key || n.id, name: n.name, category: n.category })),
   });
